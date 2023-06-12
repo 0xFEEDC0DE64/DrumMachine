@@ -31,6 +31,7 @@ LoopStationSamplesWidget::LoopStationSamplesWidget(QWidget *parent) :
         widget.setPadNr(padNr++);
         connect(&widget, &LoopStationSampleWidget::sendMidi, this, &LoopStationSamplesWidget::sendMidi);
         connect(&widget, &LoopStationSampleWidget::loopEnabledChanged, this, &LoopStationSamplesWidget::loopEnabledChanged);
+        connect(&widget, &LoopStationSampleWidget::playingChanged, this, &LoopStationSamplesWidget::playingChanged);
     }
 
     constexpr const auto setCategories = [](auto category, auto *widget0, auto *widget1, auto *widget2, auto *widget3, auto *widget4, auto *widget5, auto *widget6, auto *widget7){
@@ -181,6 +182,9 @@ void LoopStationSamplesWidget::showSettings()
 
 void LoopStationSamplesWidget::timeout()
 {
+    for (LoopStationSampleWidget &widget : getWidgets())
+        widget.blink();
+
     if (m_pos >= 7)
     {
         for (LoopStationSampleWidget &widget : getWidgets())
@@ -230,16 +234,6 @@ void LoopStationSamplesWidget::loopEnabledChanged(bool loopEnabled, quint8 categ
     }
     else
     {
-        const auto widgets = getWidgets();
-        if (m_timer.isActive() && std::none_of(std::begin(widgets), std::end(widgets), [](const LoopStationSampleWidget &widget){
-                                      return widget.loopEnabled();
-                                  }))
-        {
-            m_timer.stop();
-            m_ui->pushButtonPlayPause->setText(tr("▶"));
-            m_pos = 0;
-            m_ui->horizontalSlider->setValue(m_pos);
-        }
     }
 }
 
@@ -271,6 +265,27 @@ void LoopStationSamplesWidget::stopPressed()
     }
     m_pos = 0;
     m_ui->horizontalSlider->setValue(m_pos);
+}
+
+void LoopStationSamplesWidget::playingChanged(bool playing)
+{
+    if (playing)
+    {
+
+    }
+    else
+    {
+        const auto widgets = getWidgets();
+        if (m_timer.isActive() && std::none_of(std::begin(widgets), std::end(widgets), [](const LoopStationSampleWidget &widget){
+                                      return widget.playing() || widget.loopEnabled();
+                                  }))
+        {
+            m_timer.stop();
+            m_ui->pushButtonPlayPause->setText(tr("▶"));
+            m_pos = 0;
+            m_ui->horizontalSlider->setValue(m_pos);
+        }
+    }
 }
 
 std::array<std::reference_wrapper<LoopStationSampleWidget>, 48> LoopStationSamplesWidget::getWidgets()

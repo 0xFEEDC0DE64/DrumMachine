@@ -37,6 +37,8 @@ MainWindow::MainWindow(QWidget *parent) :
 {
     m_ui->setupUi(this);
 
+    loadSettings();
+
     m_cache.setCacheDirectory(m_settings.cacheDir());
     m_cache.setMaximumCacheSize(m_settings.maximumCacheSize());
 
@@ -107,8 +109,6 @@ paDefault:
         }
     }
     connect(m_ui->pushButtonMidiOut, &QAbstractButton::pressed, this, &MainWindow::openMidiOutDevice);
-
-    loadSettings();
 
     connect(m_ui->drumPadWidget, &DrumPadWidget::sendMidi, this, &MainWindow::sendMidi);
     connect(m_ui->loopStationWidget, &LoopStationWidget::sendMidi, this, &MainWindow::sendMidi);

@@ -43,9 +43,11 @@ public:
     void unsendColor();
     void sendColor(bool force);
 
+    bool playing() const;
     bool loopEnabled() const;
 
 public slots:
+    void blink();
     void timeout();
     void setLoopEnabled(bool enabled);
     void stop();
@@ -54,6 +56,7 @@ signals:
     void startDecoding(std::shared_ptr<QIODevice> device);
     void sendMidi(const midi::MidiMessage &midiMsg);
     void loopEnabledChanged(bool loopEnabled, quint8 category);
+    void playingChanged(bool playing);
 
 private slots:
     void updateStatus();
@@ -85,4 +88,6 @@ private:
 
     QColor m_lastColor;
     quint8 m_lastMidiColor{};
+
+    bool m_blink{};
 };

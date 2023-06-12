@@ -48,6 +48,7 @@ private slots:
     void loopEnabledChanged(bool loopEnabled, quint8 category);
     void playPausePressed();
     void stopPressed();
+    void playingChanged(bool playing);
 
 private:
     std::array<std::reference_wrapper<LoopStationSampleWidget>, 48> getWidgets();

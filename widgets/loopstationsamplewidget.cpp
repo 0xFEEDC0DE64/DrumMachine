@@ -26,6 +26,8 @@ LoopStationSampleWidget::LoopStationSampleWidget(QWidget *parent) :
         emit loopEnabledChanged(toggled, m_category);
     });
 
+    connect(&m_player, &AudioPlayer::playingChanged, this, &LoopStationSampleWidget::playingChanged);
+
     updateStatus();
 }
 
@@ -123,20 +125,27 @@ void LoopStationSampleWidget::sendColor(bool force)
     {
         if (m_player.buffer().isValid())
         {
+            if (m_player.playing() != m_ui->pushButtonPlay->isChecked())
+                qDebug() << this;
+
+            const auto bright = m_player.playing() != m_ui->pushButtonPlay->isChecked() ?
+                        m_blink :
+                        m_player.playing();
+
             if (m_category == 0)
-                newColor = m_player.playing() ? 44 : 47; // darkblue
+                newColor = bright ? 44 : 47; // darkblue
             else if (m_category == 1)
-                newColor = m_player.playing() ? 16 : 19; // green
+                newColor = bright ? 16 : 19; // green
             else if (m_category == 2)
-                newColor = m_player.playing() ? 48 : 51; // violet
+                newColor = bright ? 48 : 51; // violet
             else if (m_category == 3)
-                newColor = m_player.playing() ? 36 : 39; // lightblue
+                newColor = bright ? 36 : 39; // lightblue
             else if (m_category == 4)
-                newColor = m_player.playing() ? 8  : 11; // orange
+                newColor = bright ? 8  : 11; // orange
             else if (m_category == 5)
-                newColor = m_player.playing() ? 52 : 55; // pink
+                newColor = bright ? 52 : 55; // pink
             else
-                newColor = m_player.playing() ? 4 : 7; // red
+                newColor = bright ? 4 : 7; // red
         }
         else
         {
@@ -157,9 +166,21 @@ void LoopStationSampleWidget::sendColor(bool force)
     }
 }
 
+bool LoopStationSampleWidget::playing() const
+{
+    return m_player.playing();
+}
+
 bool LoopStationSampleWidget::loopEnabled() const
 {
     return m_ui->pushButtonPlay->isChecked();
+}
+
+void LoopStationSampleWidget::blink()
+{
+    m_blink = !m_blink;
+    sendColor(false);
+    qDebug() << this;
 }
 
 void LoopStationSampleWidget::timeout()
