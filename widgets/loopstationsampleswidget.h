@@ -8,6 +8,8 @@
 #include <functional>
 
 #include "loopstationpresets.h"
+#include "audioeffects.h"
+#include "audiopeaklevels.h"
 
 namespace Ui { class LoopStationSamplesWidget; }
 namespace midi { struct MidiMessage; }
@@ -60,4 +62,7 @@ private:
     QTimer m_timer;
 
     quint8 m_pos{};
+    AudioEffects m_bankEffects[2];
+    PeakLevels m_bankLevels[2];
+    bool m_exclusivePerSide{};
 };

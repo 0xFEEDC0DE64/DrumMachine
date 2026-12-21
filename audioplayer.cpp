@@ -1,4 +1,5 @@
 #include "audioplayer.h"
+#include "audiopeaklevels.h"
 
 #include <algorithm>
 #include <array>
@@ -86,7 +87,7 @@ AudioPlayer::AudioPlayer(const QAudioBuffer &buffer, QObject *parent) :
     m_buffer = buffer;
 }
 
-void AudioPlayer::writeSamples(frame_t *begin, frame_t *end)
+void AudioPlayer::writeSamples(frame_t *begin, frame_t *end, PeakLevels *levels)
 {
     if (!m_playing.load(std::memory_order_relaxed))
         return;
@@ -121,6 +122,7 @@ void AudioPlayer::writeSamples(frame_t *begin, frame_t *end)
     const auto loopStart = validLoop ? static_cast<qint64>(std::floor(loop->first)) : 0;
     const auto loopEnd = validLoop ? static_cast<qint64>(std::ceil(loop->second)) : 0;
     bool ended = false;
+    float peakLeft=0, peakRight=0;
 
     for (auto *out = begin; out != end; ++out) {
         // A short ramp avoids sudden changes in read position when scratching or moving a speed control.
@@ -163,14 +165,22 @@ void AudioPlayer::writeSamples(frame_t *begin, frame_t *end)
                 }
             }
         }
-        (*out)[0] += sample[0] * volume * motionGain;
-        (*out)[1] += sample[1] * volume * motionGain;
+        const float left=sample[0] * volume * motionGain;
+        const float right=sample[1] * volume * motionGain;
+        (*out)[0] += left;
+        (*out)[1] += right;
+        if (levels) {
+            peakLeft=std::max(peakLeft,std::abs(left));
+            peakRight=std::max(peakRight,std::abs(right));
+        }
         position += speed;
         if (validLoop && (position >= loop->second || position < loop->first)) {
             const double length = loop->second - loop->first;
             position = loop->first + std::fmod(std::fmod(position - loop->first, length) + length, length);
         }
     }
+
+    if (levels) levels->publish(peakLeft,peakRight);
 
     m_renderPosition = position;
     m_renderSpeed = speed;

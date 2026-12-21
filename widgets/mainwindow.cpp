@@ -7,6 +7,7 @@
 #include <QAbstractEventDispatcher>
 #include <QAudioDeviceInfo>
 #include <QDebug>
+#include <QHBoxLayout>
 
 #include "audioformat.h"
 #include "midicontainers.h"
@@ -38,6 +39,20 @@ MainWindow::MainWindow(QWidget *parent) :
     m_ui->setupUi(this);
 
     loadSettings();
+    m_continuousControls = new ContinuousControls(this, m_settings);
+    connect(m_continuousControls, &ContinuousControls::sendMidi, this, &MainWindow::sendMidi);
+    connect(m_ui->horizontalSliderMaster, &QSlider::valueChanged, this, [this](int value) {
+        m_masterEffects.set(AudioEffects::Gain, value/100.f);
+    });
+    m_masterEffects.set(AudioEffects::Gain, m_ui->horizontalSliderMaster->value()/100.f);
+    auto *meter = new PeakMeter(m_masterLevels, this);
+    meter->setObjectName("masterPeakMeter");
+    meter->setFixedWidth(190);
+    meter->setToolTip(tr("Stereo output peaks after master volume, −60 to 0 dBFS.\nRed CLIP indicates peaks above ±1.0; clears after 2 seconds without clipping, or on click. This meter does not limit audio."));
+    for (auto *layout : findChildren<QHBoxLayout*>()) {
+        const int index = layout->indexOf(m_ui->horizontalSliderMaster);
+        if (index >= 0) { layout->insertWidget(index+1, meter); break; }
+    }
 
     m_cache.setCacheDirectory(m_settings.cacheDir());
     m_cache.setMaximumCacheSize(m_settings.maximumCacheSize());
@@ -136,12 +151,8 @@ int MainWindow::writeSamples(frame_t *begin, frame_t *end)
     m_ui->djWidget->writeSamples(begin, end);
     m_ui->synthisizerWidget->writeSamples(begin, end);
 
-    std::transform(begin, end, begin, [factor=float(m_ui->horizontalSliderMaster->value())/100.f](frame_t frame){
-        std::transform(std::cbegin(frame), std::cend(frame), std::begin(frame), [&factor](const sample_t &sample){
-            return sample*factor;
-        });
-        return frame;
-    });
+    m_masterEffects.process(begin, end);
+    m_masterLevels.measure(begin, end);
 
     return paContinue;
 }
@@ -307,6 +318,7 @@ void MainWindow::openMidiOutDevice()
         m_settings.setLastMidiOutDevice(m_ui->comboBoxMidiOut->currentText());
         m_settings.setAutoOpenMidiOut(true);
         sendColors(m_ui->tabWidget->currentIndex());
+        if (m_continuousControls) m_continuousControls->refreshFeedback();
     }
 }
 
@@ -315,6 +327,8 @@ void MainWindow::midiReceived(const midi::MidiMessage &message)
     m_ui->statusbar->showMessage(tr("Received midi message: flag: %0 cmd: %1 channel: %2 note: %3 velocity: %4")
                                  .arg(message.flag?"true":"false", QMetaEnum::fromType<midi::Command>().valueToKey(int(message.cmd)))
                                  .arg(message.channel).arg(message.note).arg(message.velocity), 1000);
+
+    if (m_continuousControls->midiReceived(message)) return;
 
     m_ui->tabWidget->midiReceived(message);
 
@@ -344,6 +358,7 @@ void MainWindow::currentChanged(int index)
     unsendColors(m_lastIndex);
     m_lastIndex = index;
     sendColors(index);
+    if (m_continuousControls) m_continuousControls->refreshFeedback();
 }
 
 void MainWindow::updateAudioDevices()

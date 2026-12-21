@@ -2,6 +2,13 @@
 #include "ui_loopstationsampleswidget.h"
 
 #include <algorithm>
+#include <vector>
+#include <QDial>
+#include <QLabel>
+#include <QCheckBox>
+#include <QGroupBox>
+#include <QSlider>
+#include "peakmeter.h"
 
 #include "loopstationpresets.h"
 #include "drummachinesettings.h"
@@ -13,6 +20,73 @@ LoopStationSamplesWidget::LoopStationSamplesWidget(QWidget *parent) :
     m_timer{this}
 {
     m_ui->setupUi(this);
+    m_ui->horizontalSlider->setEnabled(false); // Beat display, not an input control.
+    auto *exclusive = new QCheckBox(tr("Exclusive per side"), this);
+    exclusive->setObjectName("exclusivePerSide");
+    exclusive->setToolTip(tr("Allow one loop per category on each side, instead of one across both sides"));
+    m_ui->horizontalLayout->addWidget(exclusive);
+    connect(exclusive, &QCheckBox::toggled, this, [this](bool enabled) {
+        m_exclusivePerSide = enabled;
+        if (m_settings) m_settings->setValue("loopstation/exclusivePerSide", enabled);
+        // Reconcile active selections when returning to cross-bank exclusivity.
+        if (!enabled) {
+            bool selected[6]{};
+            for (LoopStationSampleWidget &pad : getWidgets()) {
+                if (!pad.loopEnabled()) continue;
+                if (selected[pad.category()]) pad.setLoopEnabled(false);
+                else selected[pad.category()] = true;
+            }
+        }
+    });
+    for (int bank=0; bank<2; ++bank) {
+        auto *group = new QGroupBox(bank==0 ? tr("Left bank") : tr("Right bank"), this);
+        group->setObjectName(bank==0 ? "leftMixer" : "rightMixer");
+        auto *layout = new QHBoxLayout(group);
+        const char *names[] = {"Low", "Mid", "High", "Filter"};
+        for (int i=0; i<4; ++i) {
+            auto *column = new QVBoxLayout;
+            auto *dial = new QDial(group);
+            dial->setObjectName(QString::fromLatin1(names[i]));
+            dial->setAccessibleName(QString::fromLatin1(names[i]));
+            dial->setRange(-100,100);
+            dial->setValue(0);
+            dial->setFixedSize(36,36);
+            dial->setToolTip(i==3 ? tr("Left: low-pass • Center: bypass • Right: high-pass") : tr("EQ: −24 to +12 dB"));
+            column->addWidget(new QLabel(QString::fromLatin1(names[i]), group), 0, Qt::AlignHCenter);
+            column->addWidget(dial, 0, Qt::AlignHCenter);
+            layout->addLayout(column);
+            connect(dial, &QDial::valueChanged, this, [this,bank,i](int value) {
+                m_bankEffects[bank].set(static_cast<AudioEffects::Parameter>(i), value/100.f);
+            });
+        }
+        auto *volumeColumn = new QVBoxLayout;
+        auto *volume = new QSlider(Qt::Horizontal, group);
+        volume->setObjectName("volume");
+        volume->setAccessibleName(tr("Bank volume"));
+        volume->setRange(0,100);
+        volume->setValue(100);
+        volume->setMinimumWidth(90);
+        volume->setToolTip(tr("Bank volume after EQ/filter: 0% mute, 100% unity"));
+        volumeColumn->addWidget(new QLabel(tr("Volume"), group));
+        volumeColumn->addWidget(volume);
+        auto *meter = new PeakMeter(m_bankLevels[bank], group);
+        meter->setToolTip(tr("Bank output peaks after EQ/filter and bank volume, before master.\nRed CLIP indicates peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
+        volumeColumn->addWidget(meter);
+        layout->addLayout(volumeColumn, 1);
+        connect(volume, &QSlider::valueChanged, this, [this,bank](int value) {
+            m_bankEffects[bank].set(AudioEffects::Gain, value/100.f);
+        });
+        m_ui->gridLayout->addWidget(group, 1, bank==0 ? 1 : 6, 1, 4);
+    }
+    // Use actual screen positions; preset numbering runs in two-row groups.
+    std::vector<std::pair<int, QWidget*>> order;
+    for (LoopStationSampleWidget &pad : getWidgets()) {
+        int row, column, rowSpan, columnSpan;
+        m_ui->gridLayout->getItemPosition(m_ui->gridLayout->indexOf(&pad), &row, &column, &rowSpan, &columnSpan);
+        order.emplace_back(row*100+column, pad.findChild<QWidget*>("pushButtonPlay"));
+    }
+    std::sort(order.begin(), order.end());
+    for (size_t i=1; i<order.size(); ++i) QWidget::setTabOrder(order[i-1].second, order[i].second);
 
     connect(m_ui->pushButtonSettings, &QAbstractButton::pressed, this, &LoopStationSamplesWidget::showSettings);
 
@@ -63,6 +137,7 @@ LoopStationSamplesWidget::~LoopStationSamplesWidget() = default;
 void LoopStationSamplesWidget::loadSettings(DrumMachineSettings &settings)
 {
     m_settings = &settings;
+    findChild<QCheckBox*>("exclusivePerSide")->setChecked(settings.value("loopstation/exclusivePerSide", false).toBool());
 
     m_ui->pushButtonPlayPause->setLearnSetting(settings.loopstationPlayPause());
     m_ui->pushButtonStop->setLearnSetting(settings.loopstationStop());
@@ -108,8 +183,20 @@ void LoopStationSamplesWidget::midiReceived(const midi::MidiMessage &message)
 
 void LoopStationSamplesWidget::writeSamples(frame_t *begin, frame_t *end)
 {
-    for (LoopStationSampleWidget &widget : getWidgets())
-        widget.writeSamples(begin, end);
+    const auto widgets = getWidgets();
+    while (begin != end) {
+        const auto count = std::min<std::ptrdiff_t>(256, end-begin);
+        for (int bank=0; bank<2; ++bank) {
+            std::array<frame_t,256> buffer{};
+            for (int i=bank*24; i<(bank+1)*24; ++i)
+                widgets[i].get().writeSamples(buffer.data(), buffer.data()+count);
+            m_bankEffects[bank].process(buffer.data(), buffer.data()+count);
+            m_bankLevels[bank].measure(buffer.data(), buffer.data()+count);
+            for (int i=0; i<count; ++i)
+                for (int c=0; c<2; ++c) begin[i][c] += buffer[i][c];
+        }
+        begin += count;
+    }
 }
 
 void LoopStationSamplesWidget::injectNetworkAccessManager(QNetworkAccessManager &networkAccessManager)
@@ -216,6 +303,9 @@ void LoopStationSamplesWidget::loopEnabledChanged(bool loopEnabled, quint8 categ
         for (LoopStationSampleWidget &widget : getWidgets())
         {
             if (widget.category() != category)
+                continue;
+            const auto *source = qobject_cast<LoopStationSampleWidget*>(sender());
+            if (m_exclusivePerSide && source && widget.padNr()/24 != source->padNr()/24)
                 continue;
             if (&widget == sender())
                 continue;

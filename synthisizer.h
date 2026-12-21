@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <atomic>
 
 struct frame_t;
 
@@ -18,8 +19,8 @@ public:
     void writeSamples(frame_t *begin, frame_t *end);
 
 private:
-    float m_volume{1.f};
-    int16_t m_frequency{};
+    std::atomic<float> m_volume{1.f};
+    std::atomic<int16_t> m_frequency{};
     int16_t m_actualFrequency{};
     double m_phase{};
 };

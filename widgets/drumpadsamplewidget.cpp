@@ -9,6 +9,7 @@
 #include <QPainter>
 
 #include "audioformat.h"
+#include "peakmeter.h"
 #include "audiodecoder.h"
 #include "drummachinesettings.h"
 #include "midicontainers.h"
@@ -25,6 +26,10 @@ DrumPadSampleWidget::DrumPadSampleWidget(QWidget *parent) :
     m_player{this}
 {
     m_ui->setupUi(this);
+    auto *meter = new PeakMeter(m_levels, this, PeakMeter::Style::Compact);
+    meter->setToolTip(tr("This sample’s output peaks before bank/master effects and volume.\nRed indicates peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
+    m_ui->verticalLayout->addWidget(meter);
+    connect(&m_player, &AudioPlayer::bufferChanged, meter, &PeakMeter::reset);
 
     connect(m_ui->dialSpeed, &QAbstractSlider::valueChanged, &m_player, [&player=m_player](int value){ player.setSpeed(float(value)/100.f); });
     connect(m_ui->dialVolume, &QAbstractSlider::valueChanged, &m_player, [&player=m_player](int value){ player.setVolume(float(value)/100.f); });
@@ -154,7 +159,7 @@ void DrumPadSampleWidget::injectDecodingThread(QThread &thread)
 
 void DrumPadSampleWidget::writeSamples(frame_t *begin, frame_t *end)
 {
-    m_player.writeSamples(begin, end);
+    m_player.writeSamples(begin, end, &m_levels);
 }
 
 void DrumPadSampleWidget::paintEvent(QPaintEvent *event)

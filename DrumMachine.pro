@@ -115,3 +115,9 @@ FORMS += \
     widgets/settingsdialog.ui \
     widgets/synthisizerwidget.ui \
     widgets/trackdeck.ui
+
+SOURCES += audioeffects.cpp widgets/continuouscontrols.cpp widgets/peakmeter.cpp
+HEADERS += audioeffects.h widgets/continuouscontrols.h widgets/peakmeter.h
+
+SOURCES += audiopeaklevels.cpp
+HEADERS += audiopeaklevels.h

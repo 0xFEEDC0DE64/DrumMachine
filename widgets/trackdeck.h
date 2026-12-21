@@ -9,6 +9,8 @@
 #include <QTimer>
 
 #include "audioplayer.h"
+#include "audioeffects.h"
+#include "audiopeaklevels.h"
 #include "graphrenderer.h"
 
 namespace Ui { class TrackDeck; }
@@ -62,6 +64,8 @@ private:
     std::unique_ptr<AudioDecoder> m_decoder;
 
     AudioPlayer m_player;
+    AudioEffects m_effects;
+    PeakLevels m_levels;
 
     QString m_filename;
 

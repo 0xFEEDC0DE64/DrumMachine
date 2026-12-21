@@ -10,6 +10,7 @@
 #include <QTimer>
 
 struct frame_t;
+struct PeakLevels;
 
 class AudioPlayer : public QObject
 {
@@ -19,7 +20,7 @@ public:
     explicit AudioPlayer(QObject *parent = nullptr);
     explicit AudioPlayer(const QAudioBuffer &buffer, QObject *parent = nullptr);
 
-    void writeSamples(frame_t *begin, frame_t *end);
+    void writeSamples(frame_t *begin, frame_t *end, PeakLevels *levels = nullptr);
 
     bool playing() const { return m_playing.load(); }
     void setPlaying(bool playing);

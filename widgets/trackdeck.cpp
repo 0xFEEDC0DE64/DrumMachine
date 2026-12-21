@@ -13,6 +13,7 @@
 #include <QBoxLayout>
 
 #include "audioformat.h"
+#include "peakmeter.h"
 #include "audiodecoder.h"
 
 TrackDeck::TrackDeck(QWidget *parent) :
@@ -24,6 +25,22 @@ TrackDeck::TrackDeck(QWidget *parent) :
 {
     m_ui->setupUi(this);
     m_ui->progressBar->hide();
+    auto *meter = new PeakMeter(m_levels, this, PeakMeter::Style::Bars);
+    meter->setObjectName("deckPeakMeter");
+    meter->setToolTip(tr("Deck peaks after volume and EQ/filter, before crossfader/master.\nRed bars indicate peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
+    m_ui->horizontalLayout->removeItem(m_ui->horizontalSpacer);
+    delete m_ui->horizontalSpacer;
+    m_ui->horizontalSpacer=nullptr;
+    m_ui->horizontalLayout->insertWidget(2, meter, 1);
+    connect(&m_player, &AudioPlayer::bufferChanged, meter, &PeakMeter::reset);
+    const auto bindEq = [this](QDial *dial, AudioEffects::Parameter parameter) {
+        dial->setToolTip(tr("EQ: −24 to +12 dB; double-click resets"));
+        connect(dial, &QDial::valueChanged, this, [this, parameter](int v) { m_effects.set(parameter, v/100.f); });
+    };
+    bindEq(m_ui->dialLow, AudioEffects::Low);
+    bindEq(m_ui->dialMid, AudioEffects::Mid);
+    bindEq(m_ui->dialHigh, AudioEffects::High);
+    connect(m_ui->dialFilter, &QDial::valueChanged, this, [this](int v) { m_effects.set(AudioEffects::Sweep, v/100.f); });
 
     m_loopGroup.addButton(m_ui->pushButtonLoopOff, -1);
     m_loopGroup.addButton(m_ui->pushButtonLoop1, 1);
@@ -97,7 +114,16 @@ void TrackDeck::injectDecodingThread(QThread &thread)
 
 void TrackDeck::writeSamples(frame_t *begin, frame_t *end)
 {
-    m_player.writeSamples(begin, end);
+    while (begin != end) {
+        std::array<frame_t, 256> buffer{};
+        const auto count = std::min<std::ptrdiff_t>(buffer.size(), end-begin);
+        m_player.writeSamples(buffer.data(), buffer.data()+count);
+        m_effects.process(buffer.data(), buffer.data()+count);
+        m_levels.measure(buffer.data(), buffer.data()+count);
+        for (int i=0; i<count; ++i)
+            for (int c=0; c<2; ++c) begin[i][c] += buffer[i][c];
+        begin += count;
+    }
 }
 
 bool TrackDeck::mirrored() const
@@ -202,6 +228,14 @@ void TrackDeck::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::Wave
     m_ui->previewWidget->setWaveform(waveform);
     m_ui->scratchWidget->setWaveform(std::move(waveform));
     m_ui->progressBar->hide();
+    const auto bindEq = [this](QDial *dial, AudioEffects::Parameter parameter) {
+        dial->setToolTip(tr("EQ: −24 to +12 dB; double-click resets"));
+        connect(dial, &QDial::valueChanged, this, [this, parameter](int v) { m_effects.set(parameter, v/100.f); });
+    };
+    bindEq(m_ui->dialLow, AudioEffects::Low);
+    bindEq(m_ui->dialMid, AudioEffects::Mid);
+    bindEq(m_ui->dialHigh, AudioEffects::High);
+    connect(m_ui->dialFilter, &QDial::valueChanged, this, [this](int v) { m_effects.set(AudioEffects::Sweep, v/100.f); });
 }
 
 void TrackDeck::scratchBegin()

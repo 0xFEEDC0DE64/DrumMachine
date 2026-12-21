@@ -373,6 +373,7 @@
    </item>
    <item>
     <layout class="QVBoxLayout" name="verticalLayout_4">
+     <item><widget class="QLabel" name="labeldialHigh"><property name="text"><string>High</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
      <item>
       <widget class="QDial" name="dialHigh">
        <property name="maximumSize">
@@ -389,6 +390,7 @@
        </property>
       </widget>
      </item>
+     <item><widget class="QLabel" name="labeldialMid"><property name="text"><string>Mid</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
      <item>
       <widget class="QDial" name="dialMid">
        <property name="maximumSize">
@@ -405,6 +407,7 @@
        </property>
       </widget>
      </item>
+     <item><widget class="QLabel" name="labeldialLow"><property name="text"><string>Low</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
      <item>
       <widget class="QDial" name="dialLow">
        <property name="maximumSize">
@@ -421,6 +424,18 @@
        </property>
       </widget>
      </item>
+      <item><widget class="QLabel" name="labeldialFilter"><property name="text"><string>Filter</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+     <item>
+       <widget class="QDial" name="dialFilter">
+        <property name="minimumSize"><size><width>32</width><height>32</height></size></property>
+        <property name="maximumSize"><size><width>32</width><height>32</height></size></property>
+        <property name="minimum"><number>-100</number></property>
+        <property name="maximum"><number>100</number></property>
+        <property name="value"><number>0</number></property>
+        <property name="toolTip"><string>Filter: left low-pass, center bypass, right high-pass</string></property>
+        <property name="accessibleName"><string>Sweep filter</string></property>
+       </widget>
+      </item>
      <item>
       <widget class="QSlider" name="sliderVolume">
        <property name="maximum">

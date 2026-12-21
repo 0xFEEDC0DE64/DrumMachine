@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "treetotableproxymodel.h"
+#include "audioeffects.h"
 
 namespace Ui { class DjWidget; }
 class DrumMachineSettings;
@@ -39,6 +40,7 @@ private slots:
 private:
     const std::unique_ptr<Ui::DjWidget> m_ui;
 
+    AudioEffects m_crossfade[2];
     QFileSystemModel m_directoryModel;
     QFileSystemModel m_filesModel;
     TreeToTableProxyModel m_filesTableModel;

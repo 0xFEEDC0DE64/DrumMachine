@@ -12,6 +12,12 @@ DjWidget::DjWidget(QWidget *parent) :
 {
     m_ui->setupUi(this);
     m_ui->trackDeckB->setMirrored(true);
+    m_ui->horizontalSlider->setInvertedAppearance(false);
+    m_ui->horizontalSlider->setToolTip(tr("Crossfader: left deck / both / right deck"));
+    connect(m_ui->horizontalSlider, &QSlider::valueChanged, this, [this](int value) {
+        m_crossfade[0].set(AudioEffects::Gain, std::min(1.f,1.f-value/100.f));
+        m_crossfade[1].set(AudioEffects::Gain, std::min(1.f,1.f+value/100.f));
+    });
 
     const auto createSlot = [this](TrackDeck &trackDeck){
         return [this,&trackDeck](){
@@ -62,19 +68,17 @@ void DjWidget::injectDecodingThread(QThread &thread)
 
 void DjWidget::writeSamples(frame_t *begin, frame_t *end)
 {
-    const auto count = std::distance(begin, end);
-
-    for (TrackDeck *trackDeck : {m_ui->trackDeckA, m_ui->trackDeckB})
-    {
-        frame_t buffer[count];
-        std::fill(buffer, buffer+count, frame_t{0.f,0.f});
-        trackDeck->writeSamples(buffer, buffer+count);
-        std::transform(static_cast<const frame_t *>(begin), static_cast<const frame_t *>(end), buffer, begin, [volume=1.f](const frame_t &frame, const frame_t &frame2){
-            frame_t newFrame;
-            std::transform(std::cbegin(frame), std::cend(frame), std::begin(frame2), std::begin(newFrame),
-                           [&volume](const sample_t &left, const sample_t &right) { return left + (right*volume); });
-            return newFrame;
-        });
+    TrackDeck *decks[] = {m_ui->trackDeckA, m_ui->trackDeckB};
+    while (begin != end) {
+        const auto count=std::min<std::ptrdiff_t>(256,end-begin);
+        for (int deck=0; deck<2; ++deck) {
+            std::array<frame_t,256> buffer{};
+            decks[deck]->writeSamples(buffer.data(),buffer.data()+count);
+            m_crossfade[deck].process(buffer.data(),buffer.data()+count);
+            for (int i=0; i<count; ++i)
+                for (int c=0; c<2; ++c) begin[i][c] += buffer[i][c];
+        }
+        begin += count;
     }
 }
 

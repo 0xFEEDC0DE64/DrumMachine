@@ -12,6 +12,9 @@
 #include "midiinwrapper.h"
 #include "midioutwrapper.h"
 #include "drummachinesettings.h"
+#include "audioeffects.h"
+#include "peakmeter.h"
+#include "continuouscontrols.h"
 
 namespace Ui { class MainWindow; }
 namespace midi { struct MidiMessage; }
@@ -60,4 +63,7 @@ private:
     QThread m_decoderThread;
 
     int m_lastIndex;
+    AudioEffects m_masterEffects;
+    PeakLevels m_masterLevels;
+    ContinuousControls *m_continuousControls{};
 };

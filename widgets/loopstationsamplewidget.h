@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "audioplayer.h"
+#include "audiopeaklevels.h"
 #include "graphrenderer.h"
 
 namespace Ui { class LoopStationSampleWidget; }
@@ -79,6 +80,7 @@ private:
     std::unique_ptr<AudioDecoder> m_decoder;
 
     AudioPlayer m_player;
+    PeakLevels m_levels;
     GraphRenderer::WaveformPtr m_waveform;
 
     QString m_presetId;
