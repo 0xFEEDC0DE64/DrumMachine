@@ -3,12 +3,8 @@
 
 #include <algorithm>
 #include <vector>
-#include <QDial>
-#include <QLabel>
 #include <QCheckBox>
-#include <QGroupBox>
-#include <QSlider>
-#include "peakmeter.h"
+#include "bankmixerwidget.h"
 
 #include "loopstationpresets.h"
 #include "drummachinesettings.h"
@@ -39,43 +35,9 @@ LoopStationSamplesWidget::LoopStationSamplesWidget(QWidget *parent) :
         }
     });
     for (int bank=0; bank<2; ++bank) {
-        auto *group = new QGroupBox(bank==0 ? tr("Left bank") : tr("Right bank"), this);
+        auto *group = new BankMixerWidget(bank==0 ? tr("Left bank") : tr("Right bank"),
+                                          m_bankEffects[bank], m_bankLevels[bank], this);
         group->setObjectName(bank==0 ? "leftMixer" : "rightMixer");
-        auto *layout = new QHBoxLayout(group);
-        const char *names[] = {"Low", "Mid", "High", "Filter"};
-        for (int i=0; i<4; ++i) {
-            auto *column = new QVBoxLayout;
-            auto *dial = new QDial(group);
-            dial->setObjectName(QString::fromLatin1(names[i]));
-            dial->setAccessibleName(QString::fromLatin1(names[i]));
-            dial->setRange(-100,100);
-            dial->setValue(0);
-            dial->setFixedSize(36,36);
-            dial->setToolTip(i==3 ? tr("Left: low-pass • Center: bypass • Right: high-pass") : tr("EQ: −24 to +12 dB"));
-            column->addWidget(new QLabel(QString::fromLatin1(names[i]), group), 0, Qt::AlignHCenter);
-            column->addWidget(dial, 0, Qt::AlignHCenter);
-            layout->addLayout(column);
-            connect(dial, &QDial::valueChanged, this, [this,bank,i](int value) {
-                m_bankEffects[bank].set(static_cast<AudioEffects::Parameter>(i), value/100.f);
-            });
-        }
-        auto *volumeColumn = new QVBoxLayout;
-        auto *volume = new QSlider(Qt::Horizontal, group);
-        volume->setObjectName("volume");
-        volume->setAccessibleName(tr("Bank volume"));
-        volume->setRange(0,100);
-        volume->setValue(100);
-        volume->setMinimumWidth(90);
-        volume->setToolTip(tr("Bank volume after EQ/filter: 0% mute, 100% unity"));
-        volumeColumn->addWidget(new QLabel(tr("Volume"), group));
-        volumeColumn->addWidget(volume);
-        auto *meter = new PeakMeter(m_bankLevels[bank], group);
-        meter->setToolTip(tr("Bank output peaks after EQ/filter and bank volume, before master.\nRed CLIP indicates peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
-        volumeColumn->addWidget(meter);
-        layout->addLayout(volumeColumn, 1);
-        connect(volume, &QSlider::valueChanged, this, [this,bank](int value) {
-            m_bankEffects[bank].set(AudioEffects::Gain, value/100.f);
-        });
         m_ui->gridLayout->addWidget(group, 1, bank==0 ? 1 : 6, 1, 4);
     }
     // Use actual screen positions; preset numbering runs in two-row groups.

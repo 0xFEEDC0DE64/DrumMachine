@@ -2,6 +2,8 @@
 #include "ui_drumpadsampleswidget.h"
 
 #include <iterator>
+#include <algorithm>
+#include "bankmixerwidget.h"
 
 #include <QDebug>
 #include <QtGlobal>
@@ -16,6 +18,12 @@ DrumPadSamplesWidget::DrumPadSamplesWidget(QWidget *parent) :
     m_ui{std::make_unique<Ui::DrumPadSamplesWidget>()}
 {
     m_ui->setupUi(this);
+    for (int bank=0; bank<2; ++bank) {
+        auto *group = new BankMixerWidget(bank==0 ? tr("Left bank") : tr("Right bank"),
+                                          m_bankEffects[bank], m_bankLevels[bank], this);
+        group->setObjectName(bank==0 ? "leftMixer" : "rightMixer");
+        m_ui->gridLayout->addWidget(group, 1, bank==0 ? 1 : 5, 1, 3);
+    }
 
     connect(m_ui->pushButtonSettings, &QAbstractButton::pressed, this, &DrumPadSamplesWidget::showSettings);
     connect(m_ui->pushButtonSwap, &QAbstractButton::toggled, this, &DrumPadSamplesWidget::updateWidgets);
@@ -64,8 +72,20 @@ void DrumPadSamplesWidget::midiReceived(const midi::MidiMessage &message)
 
 void DrumPadSamplesWidget::writeSamples(frame_t *begin, frame_t *end)
 {
-    for (DrumPadSampleWidget &widget : getWidgets())
-        widget.writeSamples(begin, end);
+    const auto widgets = getWidgets();
+    while (begin != end) {
+        const auto count = std::min<std::ptrdiff_t>(256, end-begin);
+        for (int bank=0; bank<2; ++bank) {
+            std::array<frame_t,256> buffer{};
+            for (int i=bank*12; i<(bank+1)*12; ++i)
+                widgets[i].get().writeSamples(buffer.data(), buffer.data()+count);
+            m_bankEffects[bank].process(buffer.data(), buffer.data()+count);
+            m_bankLevels[bank].measure(buffer.data(), buffer.data()+count);
+            for (int i=0; i<count; ++i)
+                for (int c=0; c<2; ++c) begin[i][c] += buffer[i][c];
+        }
+        begin += count;
+    }
 }
 
 void DrumPadSamplesWidget::injectNetworkAccessManager(QNetworkAccessManager &networkAccessManager)

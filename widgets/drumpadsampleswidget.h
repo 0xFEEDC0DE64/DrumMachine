@@ -7,6 +7,8 @@
 #include <functional>
 
 #include "drumpadpresets.h"
+#include "audioeffects.h"
+#include "audiopeaklevels.h"
 
 namespace Ui { class DrumPadSamplesWidget; }
 namespace midi { struct MidiMessage; }
@@ -57,4 +59,6 @@ private:
     DrumMachineSettings *m_settings{};
 
     drumpad_presets::Preset m_preset;
+    AudioEffects m_bankEffects[2];
+    PeakLevels m_bankLevels[2];
 };

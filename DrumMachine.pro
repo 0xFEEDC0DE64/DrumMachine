@@ -39,6 +39,7 @@ SOURCES += \
     synthisizer.cpp \
     treetotableproxymodel.cpp \
     widgets/audiopreviewwidget.cpp \
+    widgets/bankmixerwidget.cpp \
     widgets/continuouscontrols.cpp \
     widgets/djwidget.cpp \
     widgets/drumpadpresetdetailwidget.cpp \
@@ -90,6 +91,7 @@ HEADERS += \
     synthisizer.h \
     treetotableproxymodel.h \
     widgets/audiopreviewwidget.h \
+    widgets/bankmixerwidget.h \
     widgets/continuouscontrols.h \
     widgets/djwidget.h \
     widgets/drumpadpresetdetailwidget.h \
