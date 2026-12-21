@@ -6,7 +6,7 @@
 class PeakMeter : public QWidget
 {
 public:
-    enum class Style { Full, Compact, Bars };
+    enum class Style { Full, Compact, Bars, Vertical };
     explicit PeakMeter(PeakLevels &levels, QWidget *parent=nullptr, Style style=Style::Full);
     void reset();
 protected:

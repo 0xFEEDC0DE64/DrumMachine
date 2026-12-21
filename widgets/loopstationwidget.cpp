@@ -188,6 +188,10 @@ void LoopStationWidget::requestFinished()
 
         m_presetsModel.setPresets(std::move(*std::move(result).presets));
 
+        // Fit id, bpm, orderBy and premium once per load; keep manual resizing available.
+        for (const int column : {0, 3, 5, 6})
+            m_ui->presetsView->resizeColumnToContents(column);
+
         if (m_settings)
         {
             if (const auto &lastPresetId = m_settings->loopstationLastPresetId(); !lastPresetId.isEmpty())

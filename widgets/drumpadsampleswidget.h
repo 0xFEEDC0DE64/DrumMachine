@@ -28,10 +28,12 @@ public:
     void loadSettings(DrumMachineSettings &settings);
 
     void setPreset(const drumpad_presets::Preset &preset);
+    std::array<QWidget *,24> sequenceChannelControls();
 
     void midiReceived(const midi::MidiMessage &message);
 
     void writeSamples(frame_t *begin, frame_t *end);
+    void sequenceActions(uint32_t stops, uint32_t triggers);
 
     void injectNetworkAccessManager(QNetworkAccessManager &networkAccessManager);
     void injectDecodingThread(QThread &thread);
@@ -40,6 +42,7 @@ public:
     void sendColors();
 
 signals:
+    void channelMappingChanged();
     void sendMidi(const midi::MidiMessage &midiMsg);
 
 public slots:
@@ -59,6 +62,7 @@ private:
     DrumMachineSettings *m_settings{};
 
     drumpad_presets::Preset m_preset;
+    std::atomic<bool> m_swapped{false};
     AudioEffects m_bankEffects[2];
     PeakLevels m_bankLevels[2];
 };

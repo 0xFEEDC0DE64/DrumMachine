@@ -1,5 +1,6 @@
 #include "audioplayer.h"
 #include "audiopeaklevels.h"
+#include <QCoreApplication>
 
 #include <algorithm>
 #include <array>
@@ -68,16 +69,18 @@ const ResamplerTable &resamplerTable()
 AudioPlayer::AudioPlayer(QObject *parent) : QObject{parent}
 {
     (void)resamplerTable();
-    m_notificationTimer.setInterval(33);
-    connect(&m_notificationTimer, &QTimer::timeout, this, [this] {
+    // One GUI timer for every player, including players triggered by audio.
+    static auto *notifications=[] {
+        auto *timer=new QTimer(QCoreApplication::instance());
+        timer->setInterval(33); timer->start(); return timer;
+    }();
+    connect(notifications, &QTimer::timeout, this, [this] {
         const bool playing = m_playing.load();
-        emit positionChanged(m_position.load());
+        if (playing || m_lastNotifiedPlaying) emit positionChanged(m_position.load());
         if (playing != m_lastNotifiedPlaying) {
             m_lastNotifiedPlaying = playing;
             emit playingChanged(playing);
         }
-        if (!playing)
-            m_notificationTimer.stop();
     });
 }
 
@@ -107,6 +110,10 @@ void AudioPlayer::writeSamples(frame_t *begin, frame_t *end, PeakLevels *levels)
 
     const auto *data = buffer.constData<frame_t>();
     const float volume = m_volume.load(std::memory_order_relaxed);
+    // Stereo balance: center is unity, extremes mute the opposite channel.
+    const float pan = m_pan.load(std::memory_order_relaxed);
+    const float leftGain = volume * (1.f - std::max(pan, 0.f));
+    const float rightGain = volume * (1.f + std::min(pan, 0.f));
     const bool stopOnEnd = m_stopOnEnd.load(std::memory_order_relaxed);
     const unsigned int seekGeneration = m_seekGeneration.load(std::memory_order_acquire);
     if (m_renderSeekGeneration != seekGeneration) {
@@ -124,7 +131,25 @@ void AudioPlayer::writeSamples(frame_t *begin, frame_t *end, PeakLevels *levels)
     bool ended = false;
     float peakLeft=0, peakRight=0;
 
-    for (auto *out = begin; out != end; ++out) {
+    // Normal one-shot samples need only gain, additive mixing and peak collection.
+    // Keep loops, fractional seeks and changing speeds on the general playback path.
+    if (!validLoop && speed == 1.f && targetSpeed == 1.f && std::isfinite(position)
+            && position >= 0. && position < count && position == std::floor(position)) {
+        const auto frames = std::min<std::ptrdiff_t>(end-begin, count-static_cast<qint64>(position));
+        const auto *source = data + static_cast<qint64>(position);
+        for (std::ptrdiff_t i=0; i<frames; ++i) {
+            const float left = source[i][0]*leftGain;
+            const float right = source[i][1]*rightGain;
+            begin[i][0] += left;
+            begin[i][1] += right;
+            if (levels) {
+                peakLeft = std::max(peakLeft, std::abs(left));
+                peakRight = std::max(peakRight, std::abs(right));
+            }
+        }
+        position += frames;
+        ended = frames < end-begin;
+    } else for (auto *out = begin; out != end; ++out) {
         // A short ramp avoids sudden changes in read position when scratching or moving a speed control.
         speed += (targetSpeed - speed) * (1.f / 88.f);
         if (std::abs(speed - targetSpeed) < 0.00001f)
@@ -165,8 +190,8 @@ void AudioPlayer::writeSamples(frame_t *begin, frame_t *end, PeakLevels *levels)
                 }
             }
         }
-        const float left=sample[0] * volume * motionGain;
-        const float right=sample[1] * volume * motionGain;
+        const float left=sample[0] * leftGain * motionGain;
+        const float right=sample[1] * rightGain * motionGain;
         (*out)[0] += left;
         (*out)[1] += right;
         if (levels) {
@@ -197,10 +222,6 @@ void AudioPlayer::setPlaying(bool playing)
     m_playing = playing;
     m_lastNotifiedPlaying = playing;
     emit playingChanged(playing);
-    if (playing)
-        m_notificationTimer.start();
-    else
-        m_notificationTimer.stop();
 }
 
 void AudioPlayer::setPosition(double position)
@@ -227,6 +248,14 @@ void AudioPlayer::setVolume(float volume)
         return;
     m_volume = volume;
     emit volumeChanged(volume);
+}
+
+void AudioPlayer::setPan(float pan)
+{
+    if (!std::isfinite(pan)) return;
+    pan = std::clamp(pan, -1.f, 1.f);
+    m_pan.store(pan, std::memory_order_relaxed);
+    emit panChanged(pan);
 }
 
 void AudioPlayer::setBuffer(const QAudioBuffer &buffer)
@@ -268,4 +297,12 @@ void AudioPlayer::stop()
 {
     setPosition(0.);
     setPlaying(false);
+}
+
+void AudioPlayer::restartFromAudioThread()
+{
+    m_seekPosition.store(0.,std::memory_order_relaxed);
+    m_position.store(0.);
+    m_seekGeneration.fetch_add(1,std::memory_order_release);
+    m_playing.store(true);
 }

@@ -77,6 +77,7 @@ void AudioDecoder::startDecodingData(QByteArray data, quint64 requestId)
 void AudioDecoder::error(const QAudioDecoder::Error error)
 {
     qDebug() << "error:" << error << m_decoder->errorString() << m_decoder->sourceFilename();
+    if (m_device) emit dataDecodeFailed(m_requestId, m_decoder->errorString());
 }
 
 void AudioDecoder::finished()

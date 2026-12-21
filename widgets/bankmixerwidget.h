@@ -10,5 +10,5 @@ class BankMixerWidget : public QGroupBox
 {
 public:
     BankMixerWidget(const QString &title, AudioEffects &effects, PeakLevels &levels,
-                    QWidget *parent = nullptr);
+                    QWidget *parent = nullptr, Qt::Orientation orientation = Qt::Horizontal);
 };

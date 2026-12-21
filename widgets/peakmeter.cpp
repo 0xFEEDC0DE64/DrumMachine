@@ -24,9 +24,15 @@ PeakMeter::PeakMeter(PeakLevels &levels, QWidget *parent, Style style)
     setObjectName("peakMeter");
     setFocusPolicy(Qt::NoFocus);
     setAttribute(Qt::WA_OpaquePaintEvent); // Meter updates must not repaint the waveform behind it.
-    setMinimumWidth(style==Style::Full ? 120 : style==Style::Bars ? 80 : 24);
-    setFixedHeight(style==Style::Full ? 32 : style==Style::Bars ? 18 : 10);
-    setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
+    if (style == Style::Vertical) {
+        setFixedWidth(18);
+        setMinimumHeight(60);
+        setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    } else {
+        setMinimumWidth(style==Style::Full ? 120 : style==Style::Bars ? 80 : 24);
+        setFixedHeight(style==Style::Full ? 32 : style==Style::Bars ? 18 : 10);
+        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
+    }
     setToolTip(tr("Stereo sample peaks, −60 to 0 dBFS.\nRed indicates peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
     connect(refreshTimer(), &QTimer::timeout, this, &PeakMeter::refresh);
 }
@@ -70,6 +76,20 @@ void PeakMeter::paintEvent(QPaintEvent *)
 {
     QPainter p(this);
     p.fillRect(rect(),palette().color(QPalette::Window));
+    if (m_style == Style::Vertical) {
+        const int barHeight = height() - 7;
+        p.fillRect(QRect(0, 0, width(), 4), m_clipped ? QColor(240,55,45) : QColor(45,48,50));
+        for (int c=0; c<2; ++c) {
+            const QRect bar(c*10, 7, 8, barHeight);
+            p.fillRect(bar, QColor(25,27,29));
+            const float db = 20*std::log10(std::max(m_peak[c], .001f));
+            const int length = qRound(std::clamp((db+60)/60, 0.f, 1.f)*barHeight);
+            for (int y=0; y<length; y+=3)
+                p.fillRect(bar.x(), height()-y-std::min(2,length-y), bar.width(), std::min(2,length-y),
+                           y>barHeight*.95 ? QColor(240,70,60) : y>barHeight*.8 ? QColor(235,185,65) : QColor(80,190,130));
+        }
+        return;
+    }
     const bool compact=m_style==Style::Compact;
     const bool bars=m_style==Style::Bars;
     const int barWidth=width()-(bars ? 0 : compact ? 8 : 50);

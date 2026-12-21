@@ -38,6 +38,7 @@ SOURCES += \
     midilearnsetting.cpp \
     midioutwrapper.cpp \
     previewstream.cpp \
+    stepsequencer.cpp \
     synthisizer.cpp \
     trackmetadata.cpp \
     treetotableproxymodel.cpp \
@@ -64,6 +65,7 @@ SOURCES += \
     widgets/previewwidget.cpp \
     widgets/scratchwidget.cpp \
     widgets/settingsdialog.cpp \
+    widgets/stepgridwidget.cpp \
     widgets/synthisizerwidget.cpp \
     widgets/trackdeck.cpp \
     widgets/trackheaderwidget.cpp
@@ -93,6 +95,7 @@ HEADERS += \
     midilearnsetting.h \
     midioutwrapper.h \
     previewstream.h \
+    stepsequencer.h \
     synthisizer.h \
     trackmetadata.h \
     treetotableproxymodel.h \
@@ -119,6 +122,7 @@ HEADERS += \
     widgets/previewwidget.h \
     widgets/scratchwidget.h \
     widgets/settingsdialog.h \
+    widgets/stepgridwidget.h \
     widgets/synthisizerwidget.h \
     widgets/trackdeck.h \
     widgets/trackheaderwidget.h

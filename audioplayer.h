@@ -34,6 +34,9 @@ public:
     float volume() const { return m_volume.load(); }
     void setVolume(float volume);
 
+    float pan() const { return m_pan.load(); }
+    void setPan(float pan);
+
     bool stopOnEnd() const { return m_stopOnEnd.load(); }
     void setStopOnEnd(bool stopOnEnd) { m_stopOnEnd = stopOnEnd; emit stopOnEndChanged(stopOnEnd); }
 
@@ -45,6 +48,9 @@ public:
 
     void togglePlaying();
     void restart();
+    // Audio-thread commands: atomics only, no Qt signals or timers.
+    void restartFromAudioThread();
+    void stopFromAudioThread() { m_playing.store(false); }
     void stop();
 
 signals:
@@ -52,6 +58,7 @@ signals:
     void positionChanged(double position);
     void speedChanged(float speed);
     void volumeChanged(float volume);
+    void panChanged(float pan);
     void stopOnEndChanged(bool stopOnEnd);
     void bufferChanged(const QAudioBuffer &buffer);
 
@@ -61,6 +68,7 @@ private:
     std::atomic<double> m_seekPosition{0.};
     std::atomic<float> m_speed{1.f};
     std::atomic<float> m_volume{1.f};
+    std::atomic<float> m_pan{0.f};
     std::atomic_bool m_stopOnEnd{true};
     mutable std::mutex m_bufferMutex;
     QAudioBuffer m_buffer;
@@ -70,6 +78,5 @@ private:
     float m_renderSpeed{1.f};
     std::atomic_uint m_seekGeneration{0};
     unsigned int m_renderSeekGeneration{0};
-    QTimer m_notificationTimer;
     bool m_lastNotifiedPlaying{false};
 };

@@ -3,6 +3,7 @@
 #include <memory>
 
 #include <QFrame>
+#include <QPointer>
 
 #include "drumpadpresets.h"
 #include "audioplayer.h"
@@ -27,14 +28,12 @@ public:
     ~DrumPadSampleWidget() override;
 
     quint8 padNr() const { return m_padNr; }
-    void setPadNr(quint8 padNr) { m_padNr = padNr; }
+    void setPadNr(quint8 padNr);
+    QWidget *channelControls() const { return m_channelControls; }
 
     void loadSettings(DrumMachineSettings &settings);
 
     void setFile(const QString &presetId, const drumpad_presets::File &file);
-
-    int speed() const;
-    void setSpeed(int speed);
 
     int volume() const;
     void setVolume(int volume);
@@ -45,6 +44,9 @@ public:
     void released();
 
     void forceStop();
+    int audioChoke() const { return m_audioChoke.load(); }
+    void triggerFromAudioThread() { m_player.restartFromAudioThread(); }
+    void stopFromAudioThread() { m_player.stopFromAudioThread(); }
 
     void injectNetworkAccessManager(QNetworkAccessManager &networkAccessManager);
     void injectDecodingThread(QThread &thread);
@@ -80,11 +82,14 @@ private:
     std::shared_ptr<QNetworkReply> m_reply;
     quint64 m_requestId{};
     bool m_decoding{};
+    bool m_decodeFailed{};
 
     std::unique_ptr<AudioDecoder> m_decoder;
 
+    std::atomic<int> m_audioChoke{0};
     AudioPlayer m_player;
     PeakLevels m_levels;
+    QPointer<QWidget> m_channelControls;
     GraphRenderer::WaveformPtr m_waveform;
 
     QString m_presetId;

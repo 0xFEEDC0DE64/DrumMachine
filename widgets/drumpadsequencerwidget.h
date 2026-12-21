@@ -6,8 +6,11 @@
 
 #include <QWidget>
 #include <QTimer>
+#include <QVector>
+#include "stepsequencer.h"
 
 class QLabel;
+class DrumPadSamplesWidget;
 namespace Ui { class DrumPadSequencerWidget; }
 namespace drumpad_presets { struct Preset; struct Sequence; }
 class DrumMachineSettings;
@@ -26,6 +29,8 @@ public:
     void sendColors();
 
     void setPreset(const drumpad_presets::Preset &preset);
+    void bindSamples(DrumPadSamplesWidget &samples);
+    StepSequencer &playback() { return m_playback; }
 
 signals:
     void sendMidi(const midi::MidiMessage &midiMsg);
@@ -40,7 +45,11 @@ private slots:
 
     void tempoChanged(int tempo);
     void sequenceSelected();
-    void timeout();
+    void pollPlayhead();
+    void patternEdited();
+    void newSequence();
+    void duplicateSequence();
+    void saveSequences();
 
     void updateStatusLabel();
 
@@ -52,13 +61,16 @@ private:
 
     DrumMachineSettings *m_settings{};
 
-    std::vector<drumpad_presets::Sequence> m_sequences;
-    const drumpad_presets::Sequence *m_selectedSequence{};
-
-    QTimer m_timer;
-
-    int m_pos{};
-    std::array<QLabel*, 24> m_sampleLabels;
+    struct Sequence { QString name; QVector<quint32> steps; int length{16}; };
+    QVector<Sequence> m_sequences;
+    int m_selected{-1};
+    QString m_presetId;
+    bool m_dirty{};
+    StepSequencer m_playback;
+    QTimer m_timer, m_saveTimer;
+    void publishPattern();
+    void refreshSequences(int selected);
+    QString settingsKey() const;
 
     bool m_sendColors{};
 };

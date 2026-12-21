@@ -20,6 +20,12 @@ DrumPadWidget::DrumPadWidget(QWidget *parent) :
     m_filesModel{this}
 {
     m_ui->setupUi(this);
+    m_ui->sequencerWidget->bindSamples(*m_ui->samplesWidget);
+    if (auto *splitter = qobject_cast<QSplitter *>(m_ui->samplesWidget->parentWidget())) {
+        splitter->setStretchFactor(0, 1);
+        splitter->setStretchFactor(1, 0);
+        splitter->setSizes({500, m_ui->samplesWidget->minimumSizeHint().height()});
+    }
 
     connect(m_ui->pushButtonUp, &QAbstractButton::pressed, this, &DrumPadWidget::selectPrevPreset);
     connect(m_ui->pushButtonDown, &QAbstractButton::pressed, this, &DrumPadWidget::selectNextPreset);
@@ -48,7 +54,14 @@ DrumPadWidget::~DrumPadWidget() = default;
 
 void DrumPadWidget::writeSamples(frame_t *begin, frame_t *end)
 {
-    m_ui->samplesWidget->writeSamples(begin, end);
+    auto &sequence=m_ui->sequencerWidget->playback();
+    sequence.beginBlock();
+    while (begin!=end) {
+        const auto slice=sequence.nextSlice(int(end-begin));
+        m_ui->samplesWidget->sequenceActions(slice.stops,slice.triggers);
+        m_ui->samplesWidget->writeSamples(begin,begin+slice.frames);
+        begin+=slice.frames;
+    }
 }
 
 void DrumPadWidget::injectNetworkAccessManager(QNetworkAccessManager &networkAccessManager)
@@ -197,6 +210,10 @@ void DrumPadWidget::requestFinished()
             throw std::runtime_error("presets missing in response");
 
         m_presetsModel.setPresets(std::move(*std::move(result).presets));
+
+        // Fit id, orderBy, version, tempo and price once per load; keep manual resizing available.
+        for (const int column : {0, 3, 4, 5, 6})
+            m_ui->presetsView->resizeColumnToContents(column);
 
         if (m_settings)
         {

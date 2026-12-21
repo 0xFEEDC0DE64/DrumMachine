@@ -23,6 +23,8 @@ enum {
     ColumnSample,
     ColumnAudioPreview1Name,
     ColumnAudioPreview2Name,
+    ColumnBeatSchool,
+    ColumnEasyPlay,
     NumberOfColumns
 };
 
@@ -186,6 +188,18 @@ QVariant DrumPadPresetsModel::data(const QModelIndex &index, int role) const
         return {};
     };
 
+    const auto sequenceCount = [role](const auto &groups) -> QVariant
+    {
+        if (role != Qt::DisplayRole && role != Qt::EditRole)
+            return {};
+
+        qulonglong count = 0;
+        if (groups)
+            for (const auto &group : *groups)
+                count += group.second.size();
+        return QVariant::fromValue(count);
+    };
+
     switch (index.column())
     {
     case ColumnId:
@@ -213,6 +227,8 @@ QVariant DrumPadPresetsModel::data(const QModelIndex &index, int role) const
     case ColumnSample: return handleData(preset.sample);
     case ColumnAudioPreview1Name: return handleData(preset.audioPreview1Name);
     case ColumnAudioPreview2Name: return handleData(preset.audioPreview2Name);
+    case ColumnBeatSchool: return sequenceCount(preset.beatSchool);
+    case ColumnEasyPlay: return sequenceCount(preset.easyPlay);
     }
 
     Q_UNREACHABLE();
@@ -248,6 +264,8 @@ QVariant DrumPadPresetsModel::headerData(int section, Qt::Orientation orientatio
     case ColumnSample: return tr("sample");
     case ColumnAudioPreview1Name: return tr("audioPreview1Name");
     case ColumnAudioPreview2Name: return tr("audioPreview2Name");
+    case ColumnBeatSchool: return tr("beatSchool");
+    case ColumnEasyPlay: return tr("easyPlay");
     }
 
     Q_UNREACHABLE();

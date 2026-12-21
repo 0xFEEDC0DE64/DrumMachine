@@ -7,6 +7,10 @@
 #include <QNetworkAccessManager>
 #include <QMetaEnum>
 #include <QPainter>
+#include <QDial>
+#include <QHBoxLayout>
+#include <QSignalBlocker>
+#include <algorithm>
 
 #include "audioformat.h"
 #include "peakmeter.h"
@@ -14,25 +18,42 @@
 #include "drummachinesettings.h"
 #include "midicontainers.h"
 
-namespace {
-QString toString(QString value) { return value; }
-QString toString(int value) { return QString::number(value); }
-QString toString(bool value) { return value?"true":"false"; }
-} // namespace
-
 DrumPadSampleWidget::DrumPadSampleWidget(QWidget *parent) :
     QFrame{parent},
     m_ui{std::make_unique<Ui::DrumPadSampleWidget>()},
     m_player{this}
 {
     m_ui->setupUi(this);
-    auto *meter = new PeakMeter(m_levels, this, PeakMeter::Style::Compact);
-    meter->setToolTip(tr("This sample’s output peaks before bank/master effects and volume.\nRed indicates peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
-    m_ui->verticalLayout->addWidget(meter);
+    m_channelControls = new QWidget(this);
+    m_channelControls->hide();
+    auto *controls = new QHBoxLayout(m_channelControls);
+    controls->setContentsMargins(1, 0, 1, 0);
+    controls->setSpacing(2);
+    const auto makeDial = [&](const char *name, const QString &description, int minimum, int maximum, int value) {
+        auto *dial = new QDial(m_channelControls);
+        dial->setObjectName(QString::fromLatin1(name));
+        dial->setAccessibleName(description);
+        dial->setToolTip(description);
+        dial->setRange(minimum, maximum);
+        dial->setValue(value);
+        dial->setFixedSize(24, 24);
+        controls->addWidget(dial);
+        return dial;
+    };
+    auto *volume = makeDial("dialVolume", tr("Volume: 0–100%"), 0, 100, 100);
+    auto *pan = makeDial("dialPan", tr("Pan / stereo balance: left — center — right"), -100, 100, 0);
+    auto *speed = makeDial("dialSpeed", tr("Speed / pitch: 80–120%, default 100%"), 80, 120, 100);
+    connect(volume, &QDial::valueChanged, &m_player, [this](int value) { m_player.setVolume(value/100.f); });
+    connect(pan, &QDial::valueChanged, &m_player, [this](int value) { m_player.setPan(value/100.f); });
+    connect(speed, &QDial::valueChanged, &m_player, [this](int value) { m_player.setSpeed(value/100.f); });
+    connect(&m_player, &AudioPlayer::volumeChanged, volume, [volume](float value) { QSignalBlocker block(volume); volume->setValue(qRound(value*100)); });
+    connect(&m_player, &AudioPlayer::panChanged, pan, [pan](float value) { QSignalBlocker block(pan); pan->setValue(qRound(value*100)); });
+    connect(&m_player, &AudioPlayer::speedChanged, speed, [speed](float value) { QSignalBlocker block(speed); speed->setValue(qRound(value*100)); });
+    auto *meter = new PeakMeter(m_levels, m_channelControls, PeakMeter::Style::Compact);
+    meter->setFixedWidth(38);
+    meter->setToolTip(tr("Sample peaks after volume and pan, before bank/master effects."));
+    controls->addWidget(meter);
     connect(&m_player, &AudioPlayer::bufferChanged, meter, &PeakMeter::reset);
-
-    connect(m_ui->dialSpeed, &QAbstractSlider::valueChanged, &m_player, [&player=m_player](int value){ player.setSpeed(float(value)/100.f); });
-    connect(m_ui->dialVolume, &QAbstractSlider::valueChanged, &m_player, [&player=m_player](int value){ player.setVolume(float(value)/100.f); });
 
     connect(&m_player, &AudioPlayer::playingChanged, this, &DrumPadSampleWidget::updateStatus);
     connect(&m_player, &AudioPlayer::positionChanged, this, [this](double) { update(); });
@@ -45,7 +66,14 @@ DrumPadSampleWidget::DrumPadSampleWidget(QWidget *parent) :
 
 DrumPadSampleWidget::~DrumPadSampleWidget()
 {
+    delete m_channelControls.data();
     AudioDecoder::destroy(m_decoder);
+}
+
+void DrumPadSampleWidget::setPadNr(quint8 padNr)
+{
+    m_padNr = padNr;
+    m_channelControls->setObjectName(QStringLiteral("sampleChannel%1").arg(padNr+1));
 }
 
 void DrumPadSampleWidget::loadSettings(DrumMachineSettings &settings)
@@ -67,55 +95,23 @@ void DrumPadSampleWidget::setFile(const QString &presetId, const drumpad_presets
 {
     m_presetId = presetId;
     m_file = file;
+    m_audioChoke.store(file.choke.value_or(0));
 
     m_player.setBuffer({});
     m_waveform.reset();
     update();
 
     startRequest();
-
-    const auto setupLabel = [&](const auto &value, QLabel *label){
-        QString text;
-        QFont font;
-        QPalette pal;
-
-        if (value)
-            text = toString(*value);
-        else
-        {
-            text = tr("(null)");
-            font.setItalic(true);
-            pal.setColor(label->foregroundRole(), Qt::gray);
-        }
-
-        label->setText(text);
-        label->setFont(font);
-        label->setPalette(pal);
-    };
-
-    setupLabel(file.stopOnRelease, m_ui->stopOnReleaseLabel);
-    setupLabel(file.looped, m_ui->loopedLabel);
-    setupLabel(file.choke, m_ui->chokeLabel);
-}
-
-int DrumPadSampleWidget::speed() const
-{
-    return m_ui->dialSpeed->value();
-}
-
-void DrumPadSampleWidget::setSpeed(int speed)
-{
-    m_ui->dialSpeed->setValue(speed);
 }
 
 int DrumPadSampleWidget::volume() const
 {
-    return m_ui->dialVolume->value();
+    return qRound(m_player.volume()*100);
 }
 
 void DrumPadSampleWidget::setVolume(int volume)
 {
-    m_ui->dialVolume->setValue(volume);
+    m_player.setVolume(std::clamp(volume, 0, 100)/100.f);
 }
 
 std::optional<int> DrumPadSampleWidget::choke() const
@@ -155,6 +151,13 @@ void DrumPadSampleWidget::injectDecodingThread(QThread &thread)
         m_decoder = std::make_unique<AudioDecoder>();
         connect(this, &DrumPadSampleWidget::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingData);
         connect(m_decoder.get(), &AudioDecoder::dataDecoded, this, &DrumPadSampleWidget::decodingFinished);
+        connect(m_decoder.get(), &AudioDecoder::dataDecodeFailed, this, [this](quint64 id, const QString &message) {
+            if (id != m_requestId) return;
+            m_decoding = false;
+            m_decodeFailed = true;
+            updateStatus();
+            m_ui->statusLabel->setToolTip(message);
+        });
         connect(this, &DrumPadSampleWidget::cancelDecoding, m_decoder.get(), &AudioDecoder::cancel);
     }, Qt::BlockingQueuedConnection);
     if (m_reply && m_reply->isFinished()) requestFinished();
@@ -284,22 +287,28 @@ void DrumPadSampleWidget::updateStatus()
     if (m_sendColors)
         sendColor(false);
 
+    m_ui->statusLabel->setVisible(bool(m_reply) || m_decoding || m_decodeFailed);
     if (m_reply)
     {
         if (!m_reply->isFinished())
             m_ui->statusLabel->setText(tr("Downloading..."));
         else if (m_reply->error() != QNetworkReply::NoError)
-            m_ui->statusLabel->setText(QMetaEnum::fromType<QNetworkReply::NetworkError>().valueToKey(m_reply->error()));
+        {
+            m_ui->statusLabel->setText(tr("Download failed"));
+            m_ui->statusLabel->setToolTip(m_reply->errorString());
+        }
         else
         {
             if (!m_decoder)
-                m_ui->statusLabel->setText(tr("Waiting for decoder thread..."));
+                m_ui->statusLabel->setText(tr("Waiting…"));
             else
                 m_ui->statusLabel->setText(tr("Decoding"));
         }
     }
-    else
-        m_ui->statusLabel->setText(m_player.playing() ? tr("Playing") : tr("Ready"));
+    else if (m_decoding)
+        m_ui->statusLabel->setText(tr("Decoding…"));
+    else if (m_decodeFailed)
+        m_ui->statusLabel->setText(tr("Decoding failed"));
 
     update();
 }
@@ -321,16 +330,20 @@ void DrumPadSampleWidget::decodingFinished(const QAudioBuffer &buffer, GraphRend
 {
     if (requestId != m_requestId) return;
     m_decoding = false;
+    m_decodeFailed = !buffer.isValid();
     m_player.setBuffer(buffer);
     m_waveform = std::move(waveform);
-    setSpeed(100);
     setVolume(100);
+    m_player.setPan(0.f);
+    m_player.setSpeed(1.f);
     updateStatus();
 }
 
 void DrumPadSampleWidget::startRequest()
 {
     ++m_requestId;
+    m_decodeFailed = false;
+    m_ui->statusLabel->setToolTip({});
     m_decoding = false;
     if (m_reply) {
         m_reply->disconnect(this);

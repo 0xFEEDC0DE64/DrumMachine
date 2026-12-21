@@ -20,9 +20,9 @@ DrumPadSamplesWidget::DrumPadSamplesWidget(QWidget *parent) :
     m_ui->setupUi(this);
     for (int bank=0; bank<2; ++bank) {
         auto *group = new BankMixerWidget(bank==0 ? tr("Left bank") : tr("Right bank"),
-                                          m_bankEffects[bank], m_bankLevels[bank], this);
+                                          m_bankEffects[bank], m_bankLevels[bank], this, Qt::Vertical);
         group->setObjectName(bank==0 ? "leftMixer" : "rightMixer");
-        m_ui->gridLayout->addWidget(group, 1, bank==0 ? 1 : 5, 1, 3);
+        m_ui->gridLayout->addWidget(group, 0, bank==0 ? 0 : 8, 4, 1);
     }
 
     connect(m_ui->pushButtonSettings, &QAbstractButton::pressed, this, &DrumPadSamplesWidget::showSettings);
@@ -152,7 +152,7 @@ void DrumPadSamplesWidget::sequencerTriggerSample(int index)
         qDebug() << "index out of range" << index;
         return;
     }
-    widgets[index].get().pressed();
+    widgets[(index+(m_swapped.load() ? 12 : 0))%24].get().pressed();
 }
 
 void DrumPadSamplesWidget::showSettings()
@@ -183,6 +183,8 @@ void DrumPadSamplesWidget::updateWidgets()
 {
     const auto widgets = getWidgets();
 
+    if (!m_preset.files || !m_preset.id) return;
+    m_swapped.store(m_ui->pushButtonSwap->isChecked());
     auto files = *m_preset.files;
 
     if (m_ui->pushButtonSwap->isChecked())
@@ -194,6 +196,7 @@ void DrumPadSamplesWidget::updateWidgets()
 
     for (; filesIter != std::cend(files) && widgetsIter != std::cend(widgets); std::advance(filesIter, 1), std::advance(widgetsIter, 1))
         widgetsIter->get().setFile(*m_preset.id, *filesIter);
+    emit channelMappingChanged();
 }
 
 void DrumPadSamplesWidget::stopAll()
@@ -230,4 +233,28 @@ std::array<std::reference_wrapper<DrumPadSampleWidget>, 24> DrumPadSamplesWidget
         std::ref(*m_ui->sampleWidget_23),
         std::ref(*m_ui->sampleWidget_24)
     };
+}
+
+std::array<QWidget *,24> DrumPadSamplesWidget::sequenceChannelControls()
+{
+    const auto widgets = getWidgets();
+    const int offset = m_swapped.load() ? 12 : 0;
+    std::array<QWidget *,24> controls{};
+    for (int i=0; i<24; ++i) controls[i] = widgets[(i+offset)%24].get().channelControls();
+    return controls;
+}
+
+void DrumPadSamplesWidget::sequenceActions(uint32_t stops, uint32_t triggers)
+{
+    if (!(stops|triggers)) return;
+    const auto widgets=getWidgets();
+    const int offset=m_swapped.load() ? 12 : 0;
+    for (int i=0;i<24;++i) if (stops&(1u<<i)) widgets[(i+offset)%24].get().stopFromAudioThread();
+    for (int i=0;i<24;++i) if (triggers&(1u<<i)) {
+        auto &pad=widgets[(i+offset)%24].get();
+        const int choke=pad.audioChoke();
+        if (choke) for (auto &other:widgets)
+            if (&other.get()!=&pad && other.get().audioChoke()==choke) other.get().stopFromAudioThread();
+        pad.triggerFromAudioThread();
+    }
 }
