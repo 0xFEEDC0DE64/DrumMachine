@@ -7,6 +7,7 @@
 #include <QWidget>
 #include <QButtonGroup>
 #include <QTimer>
+#include <QFileInfo>
 
 #include "audioplayer.h"
 #include "audioeffects.h"
@@ -68,6 +69,7 @@ private:
     PeakLevels m_levels;
 
     QString m_filename;
+    QFileInfo m_trackFile;
 
     bool m_playingBeforeScratch;
     float m_speedBeforeScratch;

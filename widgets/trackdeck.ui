@@ -25,7 +25,7 @@
      <item>
       <layout class="QHBoxLayout" name="horizontalLayout_5" stretch="1,0">
        <item>
-        <widget class="QLabel" name="labelTitle"/>
+        <widget class="TrackHeaderWidget" name="trackHeader"/>
        </item>
        <item>
         <widget class="QProgressBar" name="progressBar">
@@ -460,6 +460,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>TrackHeaderWidget</class>
+   <extends>QWidget</extends>
+   <header>widgets/trackheaderwidget.h</header>
+  </customwidget>
   <customwidget>
    <class>PreviewWidget</class>
    <extends>QWidget</extends>

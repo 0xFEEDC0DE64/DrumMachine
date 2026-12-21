@@ -96,7 +96,7 @@
      <widget class="QWidget" name="layoutWidget">
       <layout class="QVBoxLayout">
        <item>
-        <layout class="QHBoxLayout">
+        <layout class="QHBoxLayout" name="horizontalLayoutSearch">
          <item>
           <widget class="QLineEdit" name="lineEditSearch">
            <property name="clearButtonEnabled">

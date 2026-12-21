@@ -1,6 +1,7 @@
-QT += core multimedia gui widgets network concurrent
+QT += core multimedia gui widgets network concurrent sql
 
-CONFIG += c++latest
+CONFIG += c++latest link_pkgconfig
+PKGCONFIG += taglib
 
 QMAKE_CXXFLAGS += -Werror=all
 release: QMAKE_CXXFLAGS_RELEASE -= -O1
@@ -14,6 +15,7 @@ DEFINES += QT_DEPRECATED_WARNINGS QT_DISABLE_DEPRECATED_BEFORE=0x060000
 SOURCES += \
     audiodecoder.cpp \
     audioeffects.cpp \
+    audiofilesmodel.cpp \
     audioformat.cpp \
     audiopeaklevels.cpp \
     audioplayer.cpp \
@@ -37,6 +39,7 @@ SOURCES += \
     midioutwrapper.cpp \
     previewstream.cpp \
     synthisizer.cpp \
+    trackmetadata.cpp \
     treetotableproxymodel.cpp \
     widgets/audiopreviewwidget.cpp \
     widgets/bankmixerwidget.cpp \
@@ -62,11 +65,13 @@ SOURCES += \
     widgets/scratchwidget.cpp \
     widgets/settingsdialog.cpp \
     widgets/synthisizerwidget.cpp \
-    widgets/trackdeck.cpp
+    widgets/trackdeck.cpp \
+    widgets/trackheaderwidget.cpp
 
 HEADERS += \
     audiodecoder.h \
     audioeffects.h \
+    audiofilesmodel.h \
     audioformat.h \
     audiopeaklevels.h \
     audioplayer.h \
@@ -89,6 +94,7 @@ HEADERS += \
     midioutwrapper.h \
     previewstream.h \
     synthisizer.h \
+    trackmetadata.h \
     treetotableproxymodel.h \
     widgets/audiopreviewwidget.h \
     widgets/bankmixerwidget.h \
@@ -114,7 +120,8 @@ HEADERS += \
     widgets/scratchwidget.h \
     widgets/settingsdialog.h \
     widgets/synthisizerwidget.h \
-    widgets/trackdeck.h
+    widgets/trackdeck.h \
+    widgets/trackheaderwidget.h
 
 FORMS += \
     widgets/djwidget.ui \

@@ -24,6 +24,7 @@ public:
 signals:
     void progress(int progress, int total);
     void decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform);
+    void filenameDecoded(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, const QString &filename);
     void dataDecoded(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, quint64 requestId);
 
 public slots:

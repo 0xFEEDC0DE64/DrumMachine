@@ -6,7 +6,7 @@
 #include <QDragLeaveEvent>
 #include <QDropEvent>
 #include <QMimeData>
-#include <QTextStream>
+#include "trackmetadata.h"
 #include <QUrl>
 #include <QFileInfo>
 #include <QButtonGroup>
@@ -25,6 +25,10 @@ TrackDeck::TrackDeck(QWidget *parent) :
 {
     m_ui->setupUi(this);
     m_ui->progressBar->hide();
+    connect(&TrackMetadataCache::instance(),&TrackMetadataCache::ready,this,[this](const TrackMetadata &metadata) {
+        if (metadata.path==m_filename && metadata.matches(m_trackFile))
+            m_ui->trackHeader->setTrack(m_filename,metadata);
+    });
     auto *meter = new PeakMeter(m_levels, this, PeakMeter::Style::Bars);
     meter->setObjectName("deckPeakMeter");
     meter->setToolTip(tr("Deck peaks after volume and EQ/filter, before crossfader/master.\nRed bars indicate peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
@@ -97,8 +101,16 @@ TrackDeck::~TrackDeck()
 
 void TrackDeck::loadTrack(const QString &filename)
 {
-    m_filename = filename;
-    emit startDecoding(filename);
+    const QFileInfo file(filename);
+    if (!TrackMetadataCache::isAudioFile(file)) return;
+    m_trackFile=file;
+    m_filename = file.absoluteFilePath();
+    m_ui->trackHeader->setTrack(m_filename);
+    TrackMetadataCache::instance().request(file,true);
+    m_player.setBuffer({});
+    m_ui->previewWidget->setWaveform({});
+    m_ui->scratchWidget->setWaveform({});
+    emit startDecoding(m_filename);
     m_ui->progressBar->show();
     m_ui->progressBar->setValue(0);
 }
@@ -109,7 +121,10 @@ void TrackDeck::injectDecodingThread(QThread &thread)
         m_decoder = std::make_unique<AudioDecoder>();
         connect(this, &TrackDeck::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingFilename);
         connect(m_decoder.get(), &AudioDecoder::progress, this, &TrackDeck::decodingProgress);
-        connect(m_decoder.get(), &AudioDecoder::decodingFinished, this, &TrackDeck::decodingFinished);
+        connect(m_decoder.get(), &AudioDecoder::filenameDecoded, this,
+                [this](const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, const QString &filename) {
+            if (filename==m_filename) decodingFinished(buffer,std::move(waveform));
+        });
         if (!m_filename.isEmpty())
             m_decoder->startDecodingFilename(m_filename);
     }, Qt::BlockingQueuedConnection);
@@ -143,74 +158,34 @@ void TrackDeck::setMirrored(bool mirrored)
     }
 }
 
+namespace {
+QString droppedTrack(const QMimeData *mime) {
+    const auto urls=mime->urls();
+    if (urls.size()!=1 || !urls.front().isLocalFile()) return {};
+    const QFileInfo file(urls.front().toLocalFile());
+    return TrackMetadataCache::isAudioFile(file) ? file.absoluteFilePath() : QString{};
+}
+}
 void TrackDeck::dragEnterEvent(QDragEnterEvent *event)
 {
-    if (!event->mimeData()->hasFormat("text/uri-list"))
-        return;
-
-    auto data = event->mimeData()->data("text/uri-list");
-
-    QTextStream textStream(data, QIODevice::ReadOnly | QIODevice::Text);
-    if (textStream.atEnd())
-        return;
-
-    const QUrl url(textStream.readLine());
-    if (!url.isLocalFile())
-        return;
-
-    const QFileInfo fileInfo(url.toLocalFile());
-    if (!fileInfo.exists())
-        return;
-
-    if (!fileInfo.isFile())
-        return;
-
-    event->acceptProposedAction();
+    if (!droppedTrack(event->mimeData()).isEmpty()) {
+        event->setDropAction(Qt::CopyAction);
+        event->accept();
+    }
 }
 
 void TrackDeck::dragLeaveEvent(QDragLeaveEvent *event)
 {
-    Q_UNUSED(event)
+    event->accept();
 }
 
 void TrackDeck::dropEvent(QDropEvent *event)
 {
-    if (!event->mimeData()->hasFormat("text/uri-list"))
-    {
-        qWarning() << "wrong type";
-        return;
-    }
-
-    auto data = event->mimeData()->data("text/uri-list");
-
-    QTextStream textStream(data, QIODevice::ReadOnly | QIODevice::Text);
-    if (textStream.atEnd())
-    {
-        qWarning() << "no lines";
-        return;
-    }
-
-    const QUrl url(textStream.readLine());
-    if (!url.isLocalFile())
-    {
-        qWarning() << "isnt local file";
-        return;
-    }
-
-    const QFileInfo fileInfo(url.toLocalFile());
-    if (!fileInfo.exists())
-    {
-        qWarning() << "doesnt exist";
-        return;
-    }
-
-    if (!fileInfo.isFile())
-    {
-        qWarning() << "isnt file";
-        return;
-    }
-
-    loadTrack(url.toLocalFile());
+    const auto filename=droppedTrack(event->mimeData());
+    if (filename.isEmpty()) return;
+    loadTrack(filename);
+    event->setDropAction(Qt::CopyAction);
+    event->accept();
 }
 
 void TrackDeck::decodingProgress(int progress, int total)
@@ -223,7 +198,6 @@ void TrackDeck::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::Wave
 {
     m_player.setBuffer(buffer);
 
-    m_ui->labelTitle->setText(QFileInfo{m_filename}.fileName());
 
     for (auto *btn : m_loopGroup.buttons())
         btn->setEnabled(true);
@@ -231,14 +205,7 @@ void TrackDeck::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::Wave
     m_ui->previewWidget->setWaveform(waveform);
     m_ui->scratchWidget->setWaveform(std::move(waveform));
     m_ui->progressBar->hide();
-    const auto bindEq = [this](QDial *dial, AudioEffects::Parameter parameter) {
-        dial->setToolTip(tr("EQ: −24 to +12 dB; double-click resets"));
-        connect(dial, &QDial::valueChanged, this, [this, parameter](int v) { m_effects.set(parameter, v/100.f); });
-    };
-    bindEq(m_ui->dialLow, AudioEffects::Low);
-    bindEq(m_ui->dialMid, AudioEffects::Mid);
-    bindEq(m_ui->dialHigh, AudioEffects::High);
-    connect(m_ui->dialFilter, &QDial::valueChanged, this, [this](int v) { m_effects.set(AudioEffects::Sweep, v/100.f); });
+
 }
 
 void TrackDeck::scratchBegin()

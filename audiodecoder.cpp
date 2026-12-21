@@ -84,7 +84,10 @@ void AudioDecoder::finished()
     QAudioBuffer buffer{std::move(m_bytearray), audioFormat()};
     auto waveform = std::make_shared<GraphRenderer::Waveform>(buffer);
     if (m_device) emit dataDecoded(buffer, std::move(waveform), m_requestId);
-    else emit decodingFinished(buffer, std::move(waveform));
+    else {
+        emit filenameDecoded(buffer, waveform, m_decoder->sourceFilename());
+        emit decodingFinished(buffer, std::move(waveform));
+    }
 }
 
 void AudioDecoder::bufferReady()

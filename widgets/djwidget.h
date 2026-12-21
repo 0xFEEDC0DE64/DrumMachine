@@ -6,7 +6,7 @@
 
 #include <memory>
 
-#include "treetotableproxymodel.h"
+#include "audiofilesmodel.h"
 #include "audioeffects.h"
 
 namespace Ui { class DjWidget; }
@@ -42,7 +42,6 @@ private:
 
     AudioEffects m_crossfade[2];
     QFileSystemModel m_directoryModel;
-    QFileSystemModel m_filesModel;
-    TreeToTableProxyModel m_filesTableModel;
+    AudioFilesModel m_filesModel;
     QSortFilterProxyModel m_sortFilterProxyModel;
 };
