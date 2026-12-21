@@ -11,6 +11,7 @@ DjWidget::DjWidget(QWidget *parent) :
     m_ui{std::make_unique<Ui::DjWidget>()}
 {
     m_ui->setupUi(this);
+    m_ui->trackDeckB->setMirrored(true);
 
     const auto createSlot = [this](TrackDeck &trackDeck){
         return [this,&trackDeck](){

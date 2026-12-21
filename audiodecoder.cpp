@@ -51,7 +51,9 @@ void AudioDecoder::error(const QAudioDecoder::Error error)
 
 void AudioDecoder::finished()
 {
-    emit decodingFinished(QAudioBuffer{std::move(m_bytearray), audioFormat()});
+    QAudioBuffer buffer{std::move(m_bytearray), audioFormat()};
+    auto waveform = std::make_shared<GraphRenderer::Waveform>(buffer);
+    emit decodingFinished(buffer, std::move(waveform));
 }
 
 void AudioDecoder::bufferReady()
@@ -85,6 +87,7 @@ namespace {
 void registerMetaType()
 {
     qRegisterMetaType<std::shared_ptr<QIODevice>>();
+    qRegisterMetaType<GraphRenderer::WaveformPtr>();
 }
 Q_COREAPP_STARTUP_FUNCTION(registerMetaType)
 }

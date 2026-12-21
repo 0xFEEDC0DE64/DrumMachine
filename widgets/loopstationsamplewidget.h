@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "audioplayer.h"
+#include "graphrenderer.h"
 
 namespace Ui { class LoopStationSampleWidget; }
 class QNetworkAccessManager;
@@ -58,10 +59,13 @@ signals:
     void loopEnabledChanged(bool loopEnabled, quint8 category);
     void playingChanged(bool playing);
 
+protected:
+    void paintEvent(QPaintEvent *event) override;
+
 private slots:
     void updateStatus();
     void requestFinished();
-    void decodingFinished(const QAudioBuffer &buffer);
+    void decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform);
 
 private:
     void startRequest();
@@ -75,6 +79,7 @@ private:
     std::unique_ptr<AudioDecoder> m_decoder;
 
     AudioPlayer m_player;
+    GraphRenderer::WaveformPtr m_waveform;
 
     QString m_presetId;
     QString m_filename;

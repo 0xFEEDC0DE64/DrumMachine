@@ -1,14 +1,12 @@
 #include "previewwidget.h"
 
+#include <algorithm>
+
+#include <QEvent>
 #include <QPainter>
-#include <QPen>
 #include <QMouseEvent>
 
-#include "graphrenderer.h"
-#include "audioformat.h"
-
-PreviewWidget::PreviewWidget(QWidget *parent) :
-    QWidget(parent)
+PreviewWidget::PreviewWidget(QWidget *parent) : QWidget(parent)
 {
 }
 
@@ -16,51 +14,45 @@ void PreviewWidget::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event)
 
-    if (m_graphCache.isNull() || m_graphCache.size() != size())
-    {
+    if (width() <= 0 || height() <= 0)
+        return;
+
+    if (m_graphCache.isNull() || m_graphCache.size() != size()) {
         m_graphCache = QPixmap{size()};
-
-        QPainter painter;
-        painter.begin(&m_graphCache);
-
-        painter.setBrush(palette().base());
-        painter.drawRect(m_graphCache.rect());
-
-        painter.setPen(QPen{palette().color(QPalette::Text)});
-        painter.setBrush(palette().text());
-
-        if (m_buffer.isValid())
-            GraphRenderer::render(m_graphCache.rect(), m_buffer.constData<frame_t>(), m_buffer.constData<frame_t>() + m_buffer.frameCount(), painter);
-
-        painter.end();
+        QPainter cachePainter(&m_graphCache);
+        cachePainter.fillRect(m_graphCache.rect(), palette().color(QPalette::Base));
+        if (m_waveform && m_waveform->frameCount() > 0)
+            GraphRenderer::render(cachePainter, m_graphCache.rect(), *m_waveform, 0.,
+                                  double(m_waveform->frameCount()) / std::max(1, width()),
+                                  QColor(245, 245, 245, 200), true);
     }
 
-    QPainter painter;
-    painter.begin(this);
-
+    QPainter painter(this);
     painter.drawPixmap(0, 0, m_graphCache);
 
-    if (m_buffer.frameCount())
-    {
-        std::size_t currentSample = double(m_position) / m_buffer.frameCount() * width();
-
-        QPen pen(Qt::red);
-        pen.setWidth(3);
-        painter.setPen(pen);
-        painter.drawLine(currentSample, 0, currentSample, height());
+    if (m_waveform && m_waveform->frameCount() > 0) {
+        const int x = std::clamp(int(m_position / m_waveform->frameCount() * width()), 0, width());
+        painter.fillRect(QRect(0, 0, x, height()), QColor(255, 255, 255, 18));
+        painter.setPen(QPen(QColor(255, 104, 96, 235), 2));
+        painter.drawLine(x, 0, x, height());
     }
+}
 
-    painter.end();
+void PreviewWidget::changeEvent(QEvent *event)
+{
+    if (event->type() == QEvent::PaletteChange) {
+        m_graphCache = {};
+        update();
+    }
+    QWidget::changeEvent(event);
 }
 
 void PreviewWidget::mousePressEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton)
-    {
+    if (event->button() == Qt::LeftButton) {
         setMouseTracking(true);
-        clicked(event->x(), event->y());
+        clicked(event->x());
     }
-
     QWidget::mousePressEvent(event);
 }
 
@@ -68,26 +60,19 @@ void PreviewWidget::mouseReleaseEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton)
         setMouseTracking(false);
-
     QWidget::mouseReleaseEvent(event);
 }
 
 void PreviewWidget::mouseMoveEvent(QMouseEvent *event)
 {
     if (event->buttons().testFlag(Qt::LeftButton))
-        clicked(event->x(), event->y());
-
+        clicked(event->x());
     QWidget::mouseMoveEvent(event);
 }
 
-void PreviewWidget::clicked(int x, int y)
+void PreviewWidget::clicked(int x)
 {
-    Q_UNUSED(y)
-
-    if (!m_buffer.isValid())
+    if (!m_waveform || width() <= 0)
         return;
-
-    const auto samplesPerPixel = m_buffer.frameCount() / width();
-
-    emit positionSelected(x * samplesPerPixel);
+    emit positionSelected(double(std::clamp(x, 0, width())) / width() * m_waveform->frameCount());
 }

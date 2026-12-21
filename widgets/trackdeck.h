@@ -9,6 +9,7 @@
 #include <QTimer>
 
 #include "audioplayer.h"
+#include "graphrenderer.h"
 
 namespace Ui { class TrackDeck; }
 class AudioDecoder;
@@ -18,6 +19,7 @@ struct frame_t;
 class TrackDeck : public QWidget
 {
     Q_OBJECT
+    Q_PROPERTY(bool mirrored READ mirrored WRITE setMirrored NOTIFY mirroredChanged FINAL)
 
 public:
     explicit TrackDeck(QWidget *parent = nullptr);
@@ -29,8 +31,12 @@ public:
 
     void writeSamples(frame_t *begin, frame_t *end);
 
+    bool mirrored() const;
+    void setMirrored(bool mirrored);
+
 signals:
     void startDecoding(const QString &filename);
+    void mirroredChanged(bool mirrored);
 
 protected:
     void dragEnterEvent(QDragEnterEvent *event) override;
@@ -39,7 +45,7 @@ protected:
 
 private slots:
     void decodingProgress(int progress, int total);
-    void decodingFinished(const QAudioBuffer &buffer);
+    void decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform);
     void scratchBegin();
     void scratchEnd();
     void speedChanged(int value);

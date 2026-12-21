@@ -7,6 +7,7 @@
 #include <QNetworkAccessManager>
 #include <QMetaEnum>
 #include <QPalette>
+#include <QPainter>
 
 #include "audioformat.h"
 #include "audiodecoder.h"
@@ -21,6 +22,7 @@ LoopStationSampleWidget::LoopStationSampleWidget(QWidget *parent) :
     m_ui->setupUi(this);
 
     connect(&m_player, &AudioPlayer::playingChanged, this, &LoopStationSampleWidget::updateStatus);
+    connect(&m_player, &AudioPlayer::positionChanged, this, [this](double) { update(); });
 
     connect(m_ui->pushButtonPlay, &QAbstractButton::toggled, this, [this](bool toggled){
         emit loopEnabledChanged(toggled, m_category);
@@ -61,6 +63,8 @@ void LoopStationSampleWidget::setSample(const QString &presetId, const QString &
     m_filename = filename;
 
     m_player.setBuffer({});
+    m_waveform.reset();
+    update();
 
     startRequest();
 
@@ -89,6 +93,20 @@ void LoopStationSampleWidget::injectDecodingThread(QThread &thread)
 void LoopStationSampleWidget::writeSamples(frame_t *begin, frame_t *end)
 {
     m_player.writeSamples(begin, end);
+}
+
+void LoopStationSampleWidget::paintEvent(QPaintEvent *event)
+{
+    QFrame::paintEvent(event);
+    if (!m_waveform || m_waveform->frameCount() == 0)
+        return;
+
+    QPainter painter(this);
+    const double progress = m_player.playing()
+            ? m_player.position() / m_waveform->frameCount() : 0.;
+    GraphRenderer::renderProgressBackground(painter, rect().adjusted(frameWidth(), frameWidth(),
+                                            -frameWidth(), -frameWidth()), *m_waveform,
+                                            progress, palette().color(QPalette::WindowText));
 }
 
 void LoopStationSampleWidget::midiReceived(const midi::MidiMessage &message)
@@ -271,6 +289,8 @@ void LoopStationSampleWidget::updateStatus()
     }
     else
         m_ui->labelStatus->setText(m_player.playing() ? tr("Playing") : tr("Ready"));
+
+    update();
 }
 
 void LoopStationSampleWidget::requestFinished()
@@ -280,10 +300,11 @@ void LoopStationSampleWidget::requestFinished()
     updateStatus();
 }
 
-void LoopStationSampleWidget::decodingFinished(const QAudioBuffer &buffer)
+void LoopStationSampleWidget::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform)
 {
     m_reply = nullptr;
     m_player.setBuffer(buffer);
+    m_waveform = std::move(waveform);
     updateStatus();
 }
 

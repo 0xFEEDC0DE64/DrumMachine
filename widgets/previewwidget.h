@@ -2,7 +2,8 @@
 
 #include <QWidget>
 #include <QPixmap>
-#include <QAudioBuffer>
+
+#include "graphrenderer.h"
 
 class PreviewWidget : public QWidget
 {
@@ -11,11 +12,10 @@ class PreviewWidget : public QWidget
 public:
     explicit PreviewWidget(QWidget *parent = nullptr);
 
-    const QAudioBuffer &buffer() const { return m_buffer; }
-    void setBuffer(const QAudioBuffer &buffer) { m_buffer = buffer; m_graphCache = {}; repaint(); }
+    void setWaveform(GraphRenderer::WaveformPtr waveform) { m_waveform = std::move(waveform); m_graphCache = {}; update(); }
 
     double position() const { return m_position; }
-    void setPosition(double position) { m_position = position; repaint(); }
+    void setPosition(double position) { if (m_position != position) { m_position = position; update(); } }
 
 signals:
     void positionSelected(double sample);
@@ -25,11 +25,12 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
+    void changeEvent(QEvent *event) override;
 
 private:
-    void clicked(int x, int y);
+    void clicked(int x);
 
-    QAudioBuffer m_buffer;
+    GraphRenderer::WaveformPtr m_waveform;
     double m_position{};
     QPixmap m_graphCache;
 };

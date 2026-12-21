@@ -7,6 +7,8 @@
 #include <QByteArray>
 #include <QDateTime>
 
+#include "graphrenderer.h"
+
 class QAudioBuffer;
 class QIODevice;
 
@@ -19,7 +21,7 @@ public:
 
 signals:
     void progress(int progress, int total);
-    void decodingFinished(const QAudioBuffer &buffer);
+    void decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform);
 
 public slots:
     void startDecodingFilename(const QString &filename);

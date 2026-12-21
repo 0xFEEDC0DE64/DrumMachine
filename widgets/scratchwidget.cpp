@@ -1,16 +1,15 @@
 #include "scratchwidget.h"
 
+#include <cmath>
+
 #include <QPainter>
-#include <QRect>
 #include <QMouseEvent>
-#include <QDebug>
 
 #include "audioformat.h"
-#include "graphrenderer.h"
 
 ScratchWidget::ScratchWidget(QWidget *parent) :
     QWidget{parent},
-    m_framesPerBeat{frameRate/4}
+    m_framesPerBeat{frameRate / 4}
 {
     connect(&m_timer, &QTimer::timeout, this, &ScratchWidget::timeout);
     m_timer.setSingleShot(true);
@@ -21,51 +20,36 @@ void ScratchWidget::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event)
 
-    QPainter painter;
-    painter.begin(this);
+    QPainter painter(this);
+    const QRect area = rect();
+    painter.fillRect(area, palette().color(QPalette::Base));
+    if (area.isEmpty())
+        return;
 
-    painter.setPen({});
-    painter.setBrush(palette().window());
-    painter.drawRect(rect());
+    const double framesPerPixel = double(m_framesPerBeat) / m_beatWidth;
+    const double firstFrame = double(m_position) - (area.width() / 2.) * framesPerPixel;
 
-    if (m_buffer.isValid() && m_position < m_buffer.frameCount() - m_framesPerBeat)
-    {
-        {
-            QPen pen{Qt::blue};
-            pen.setWidth(3);
-            painter.setPen(pen);
-        }
-
-        const auto doit = [&](int offset)
-        {
-            int x = ((width()/2)-(float(m_position % m_framesPerBeat) / m_framesPerBeat * m_beatWidth)) + (m_beatWidth*offset);
-            const auto pixmap = getPixmap((m_position/m_framesPerBeat)+offset);
-            if (!pixmap.isNull())
-                painter.drawPixmap(x, 0, pixmap);
-        };
-
-        doit(-2);
-        doit(-1);
-        doit(0);
-        doit(1);
-        doit(2);
+    // The grid spans the entire widget, including space before or after a track.
+    const qint64 firstBeat = qint64(std::floor(firstFrame / m_framesPerBeat));
+    const qint64 lastBeat = qint64(std::ceil((firstFrame + area.width() * framesPerPixel) / m_framesPerBeat));
+    for (qint64 beat = firstBeat; beat <= lastBeat; ++beat) {
+        const int x = int(std::round((beat * double(m_framesPerBeat) - firstFrame) / framesPerPixel));
+        const bool bar = (beat % 4) == 0;
+        painter.setPen(QColor(215, 225, 235, bar ? 45 : 20));
+        painter.drawLine(x, area.top(), x, area.bottom());
     }
 
-    {
-        QPen pen{Qt::red};
-        pen.setWidth(3);
-        painter.setPen(pen);
-    }
+    if (m_waveform)
+        GraphRenderer::render(painter, area, *m_waveform, firstFrame, framesPerPixel,
+                              QColor(245, 245, 245, 205), true);
 
-    painter.drawLine(width()/2, 0, width()/2, height());
-
-    painter.end();
+    painter.setPen(QPen(QColor(255, 104, 96, 235), 2));
+    painter.drawLine(area.center().x(), area.top(), area.center().x(), area.bottom());
 }
 
 void ScratchWidget::mousePressEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton)
-    {
+    if (event->button() == Qt::LeftButton) {
         m_scratching = true;
         m_mouseX = event->x();
         m_timestamp = QDateTime::currentDateTime();
@@ -77,8 +61,7 @@ void ScratchWidget::mousePressEvent(QMouseEvent *event)
 
 void ScratchWidget::mouseReleaseEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton)
-    {
+    if (event->button() == Qt::LeftButton) {
         m_timer.stop();
         emit scratchSpeed(1.f);
         m_scratching = false;
@@ -89,14 +72,12 @@ void ScratchWidget::mouseReleaseEvent(QMouseEvent *event)
 
 void ScratchWidget::mouseMoveEvent(QMouseEvent *event)
 {
-    if (m_scratching)
-    {
+    if (m_scratching) {
         const auto now = QDateTime::currentDateTime();
-
-        int dx = m_mouseX - event->x();
-        int dt = m_timestamp.msecsTo(now);
-
-        emit scratchSpeed(float(dx) / dt * m_framesPerBeat / m_beatWidth / 50);
+        const int dx = m_mouseX - event->x();
+        const int dt = m_timestamp.msecsTo(now);
+        if (dt > 0)
+            emit scratchSpeed(float(dx) / dt * m_framesPerBeat / m_beatWidth / 50);
 
         m_mouseX = event->x();
         m_timestamp = now;
@@ -107,40 +88,4 @@ void ScratchWidget::mouseMoveEvent(QMouseEvent *event)
 void ScratchWidget::timeout()
 {
     emit scratchSpeed(0.f);
-}
-
-QPixmap ScratchWidget::getPixmap(int index)
-{
-    {
-        const auto pixmap = m_graphCache[index];
-        if (pixmap)
-            return *pixmap;
-    }
-
-    if (!m_buffer.isValid() || index < 0 || index >= m_buffer.frameCount()/m_framesPerBeat)
-    {
-        qWarning() << index;
-        return {};
-    }
-
-    const auto *begin = m_buffer.constData<frame_t>() + (index*m_framesPerBeat);
-
-    const auto pixmap = new QPixmap{QSize{m_beatWidth, height()}};
-
-    {
-        QPainter painter;
-        painter.begin(pixmap);
-
-        painter.setPen(Qt::blue);
-        painter.setBrush(palette().base());
-        painter.drawRect(pixmap->rect());
-
-        painter.setPen(QPen{palette().color(QPalette::Text)});
-        painter.setBrush(palette().text());
-        GraphRenderer::render(pixmap->rect(), begin, begin+m_framesPerBeat, painter);
-    }
-
-    m_graphCache.insert(index, pixmap);
-
-    return *pixmap;
 }

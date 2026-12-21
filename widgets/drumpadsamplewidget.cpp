@@ -6,6 +6,7 @@
 #include <QNetworkReply>
 #include <QNetworkAccessManager>
 #include <QMetaEnum>
+#include <QPainter>
 
 #include "audioformat.h"
 #include "audiodecoder.h"
@@ -29,6 +30,7 @@ DrumPadSampleWidget::DrumPadSampleWidget(QWidget *parent) :
     connect(m_ui->dialVolume, &QAbstractSlider::valueChanged, &m_player, [&player=m_player](int value){ player.setVolume(float(value)/100.f); });
 
     connect(&m_player, &AudioPlayer::playingChanged, this, &DrumPadSampleWidget::updateStatus);
+    connect(&m_player, &AudioPlayer::positionChanged, this, [this](double) { update(); });
 
     connect(m_ui->pushButtonPlay, &QAbstractButton::pressed, this, &DrumPadSampleWidget::pressed);
     connect(m_ui->pushButtonPlay, &QAbstractButton::released, this, &DrumPadSampleWidget::released);
@@ -59,6 +61,8 @@ void DrumPadSampleWidget::setFile(const QString &presetId, const drumpad_presets
     m_file = file;
 
     m_player.setBuffer({});
+    m_waveform.reset();
+    update();
 
     startRequest();
 
@@ -151,6 +155,20 @@ void DrumPadSampleWidget::injectDecodingThread(QThread &thread)
 void DrumPadSampleWidget::writeSamples(frame_t *begin, frame_t *end)
 {
     m_player.writeSamples(begin, end);
+}
+
+void DrumPadSampleWidget::paintEvent(QPaintEvent *event)
+{
+    QFrame::paintEvent(event);
+    if (!m_waveform || m_waveform->frameCount() == 0)
+        return;
+
+    QPainter painter(this);
+    const double progress = m_player.playing()
+            ? m_player.position() / m_waveform->frameCount() : 0.;
+    GraphRenderer::renderProgressBackground(painter, rect().adjusted(frameWidth(), frameWidth(),
+                                            -frameWidth(), -frameWidth()), *m_waveform,
+                                            progress, palette().color(QPalette::WindowText));
 }
 
 void DrumPadSampleWidget::midiReceived(const midi::MidiMessage &message)
@@ -274,6 +292,8 @@ void DrumPadSampleWidget::updateStatus()
     }
     else
         m_ui->statusLabel->setText(m_player.playing() ? tr("Playing") : tr("Ready"));
+
+    update();
 }
 
 void DrumPadSampleWidget::requestFinished()
@@ -283,10 +303,11 @@ void DrumPadSampleWidget::requestFinished()
     updateStatus();
 }
 
-void DrumPadSampleWidget::decodingFinished(const QAudioBuffer &buffer)
+void DrumPadSampleWidget::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform)
 {
     m_reply = nullptr;
     m_player.setBuffer(buffer);
+    m_waveform = std::move(waveform);
     setSpeed(100);
     setVolume(100);
     updateStatus();

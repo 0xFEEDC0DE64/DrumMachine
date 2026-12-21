@@ -1,20 +1,51 @@
 #pragma once
 
-#include <utility>
+#include <memory>
+#include <vector>
 
-class QPixmap;
-class QSize;
+#include <QtGlobal>
+#include <QMetaType>
+
+class QAudioBuffer;
+class QColor;
 class QPainter;
-class QPalette;
 class QRect;
-class QPoint;
-
-struct frame_t;
 
 namespace GraphRenderer
 {
-    QPixmap render(const QSize &size, const frame_t *begin, const frame_t *end, const QPalette &palette);
-    void render(const QRect &rect, const frame_t *begin, const frame_t *end, QPainter &painter);
-    void render(const QPoint &pos, int height, std::pair<frame_t, frame_t> *begin, std::pair<frame_t, frame_t> *end, QPainter &painter);
-    void reduceSamples(const frame_t *inputBegin, const frame_t *inputEnd, std::pair<frame_t, frame_t> *outputBegin, std::pair<frame_t, frame_t> *outputEnd);
+struct Peak
+{
+    float amplitude{};
+    float power{};
+    float bass{};
+    float mid{};
+    float treble{};
+};
+
+// A pyramid of waveform summaries. Building it scans the decoded audio once;
+// drawing a resized view only touches a few summaries per screen pixel.
+class Waveform
+{
+public:
+    explicit Waveform(const QAudioBuffer &buffer);
+
+    qint64 frameCount() const { return m_frameCount; }
+    Peak sample(double firstFrame, double lastFrame) const;
+
+private:
+    qint64 m_frameCount{};
+    qint64 m_baseBinFrames{64};
+    std::vector<std::vector<Peak>> m_levels;
+};
+
+using WaveformPtr = std::shared_ptr<const Waveform>;
+
+void render(QPainter &painter, const QRect &rect, const Waveform &waveform,
+            double firstFrame, double framesPerPixel, const QColor &tint,
+            bool frequencyColors = false);
+
+void renderProgressBackground(QPainter &painter, const QRect &rect, const Waveform &waveform,
+                              double progress, const QColor &foreground);
 }
+
+Q_DECLARE_METATYPE(GraphRenderer::WaveformPtr)

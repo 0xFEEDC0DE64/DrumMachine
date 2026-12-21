@@ -6,6 +6,7 @@
 
 #include "drumpadpresets.h"
 #include "audioplayer.h"
+#include "graphrenderer.h"
 
 namespace Ui { class DrumPadSampleWidget; }
 class QNetworkAccessManager;
@@ -59,10 +60,13 @@ signals:
     void startDecoding(std::shared_ptr<QIODevice> device);
     void sendMidi(const midi::MidiMessage &midiMsg);
 
+protected:
+    void paintEvent(QPaintEvent *event) override;
+
 private slots:
     void updateStatus();
     void requestFinished();
-    void decodingFinished(const QAudioBuffer &buffer);
+    void decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform);
 
 private:
     void startRequest();
@@ -76,6 +80,7 @@ private:
     std::unique_ptr<AudioDecoder> m_decoder;
 
     AudioPlayer m_player;
+    GraphRenderer::WaveformPtr m_waveform;
 
     QString m_presetId;
     std::optional<drumpad_presets::File> m_file;

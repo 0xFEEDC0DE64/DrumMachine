@@ -10,6 +10,7 @@
 #include <QUrl>
 #include <QFileInfo>
 #include <QButtonGroup>
+#include <QBoxLayout>
 
 #include "audioformat.h"
 #include "audiodecoder.h"
@@ -99,6 +100,20 @@ void TrackDeck::writeSamples(frame_t *begin, frame_t *end)
     m_player.writeSamples(begin, end);
 }
 
+bool TrackDeck::mirrored() const
+{
+    return m_ui->horizontalLayoutMain->direction() == QBoxLayout::RightToLeft;
+}
+
+void TrackDeck::setMirrored(bool mirrored)
+{
+    if (mirrored != this->mirrored())
+    {
+        m_ui->horizontalLayoutMain->setDirection(mirrored ? QBoxLayout::RightToLeft : QBoxLayout::LeftToRight);
+        emit mirroredChanged(this->mirrored());
+    }
+}
+
 void TrackDeck::dragEnterEvent(QDragEnterEvent *event)
 {
     if (!event->mimeData()->hasFormat("text/uri-list"))
@@ -175,7 +190,7 @@ void TrackDeck::decodingProgress(int progress, int total)
     m_ui->progressBar->setValue(progress);
 }
 
-void TrackDeck::decodingFinished(const QAudioBuffer &buffer)
+void TrackDeck::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform)
 {
     m_player.setBuffer(buffer);
 
@@ -184,8 +199,8 @@ void TrackDeck::decodingFinished(const QAudioBuffer &buffer)
     for (auto *btn : m_loopGroup.buttons())
         btn->setEnabled(true);
 
-    m_ui->previewWidget->setBuffer(buffer);
-    m_ui->scratchWidget->setBuffer(buffer);
+    m_ui->previewWidget->setWaveform(waveform);
+    m_ui->scratchWidget->setWaveform(std::move(waveform));
     m_ui->progressBar->hide();
 }
 
