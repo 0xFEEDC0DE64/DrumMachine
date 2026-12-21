@@ -1,6 +1,6 @@
 QT = core multimedia gui widgets network
 
-CONFIG += c++22
+CONFIG += c++latest
 
 QMAKE_CXXFLAGS += -Werror=all
 release: QMAKE_CXXFLAGS_RELEASE -= -O1
@@ -65,7 +65,6 @@ HEADERS += \
     drumpadpresets.h \
     drumpadpresetsmodel.h \
     drumpadpresettagsmodel.h \
-    futurecpp.h \
     graphrenderer.h \
     jsonconverters.h \
     loopstationjsonconverters.h \

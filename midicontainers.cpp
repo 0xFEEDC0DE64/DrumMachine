@@ -1,10 +1,10 @@
 #include "midicontainers.h"
 
+#include <utility>
+
 #include <QCoreApplication>
 #include <QDebugStateSaver>
 #include <QDataStream>
-
-#include "futurecpp.h"
 
 namespace midi {
 bool MidiMessage::operator==(const MidiMessage &other) const

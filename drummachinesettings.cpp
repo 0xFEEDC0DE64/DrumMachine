@@ -1,10 +1,11 @@
 #include "drummachinesettings.h"
 
+#include <utility>
+
 #include <QStandardPaths>
 #include <QDebug>
 
 #include "midilearnsetting.h"
-#include "futurecpp.h"
 
 QString DrumMachineSettings::defaultCacheDir() const
 {
