@@ -38,7 +38,10 @@ LoopStationSampleWidget::LoopStationSampleWidget(QWidget *parent) :
     updateStatus();
 }
 
-LoopStationSampleWidget::~LoopStationSampleWidget() = default;
+LoopStationSampleWidget::~LoopStationSampleWidget()
+{
+    AudioDecoder::destroy(m_decoder);
+}
 
 void LoopStationSampleWidget::setCategory(quint8 category)
 {
@@ -88,11 +91,11 @@ void LoopStationSampleWidget::injectDecodingThread(QThread &thread)
 {
     QMetaObject::invokeMethod(QAbstractEventDispatcher::instance(&thread), [this](){
         m_decoder = std::make_unique<AudioDecoder>();
-        connect(this, &LoopStationSampleWidget::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingDevice);
-        connect(m_decoder.get(), &AudioDecoder::decodingFinished, this, &LoopStationSampleWidget::decodingFinished);
-        if (m_reply && m_reply->isFinished() && m_reply->error() == QNetworkReply::NoError)
-            m_decoder->startDecodingDevice(m_reply);
-    });
+        connect(this, &LoopStationSampleWidget::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingData);
+        connect(m_decoder.get(), &AudioDecoder::dataDecoded, this, &LoopStationSampleWidget::decodingFinished);
+        connect(this, &LoopStationSampleWidget::cancelDecoding, m_decoder.get(), &AudioDecoder::cancel);
+    }, Qt::BlockingQueuedConnection);
+    if (m_reply && m_reply->isFinished()) requestFinished();
 }
 
 void LoopStationSampleWidget::writeSamples(frame_t *begin, frame_t *end)
@@ -293,21 +296,28 @@ void LoopStationSampleWidget::updateStatus()
         }
     }
     else
-        m_ui->labelStatus->setText(m_player.playing() ? tr("Playing") : tr("Ready"));
+        m_ui->labelStatus->setText(m_decoding ? tr("Decoding") : (m_player.playing() ? tr("Playing") : tr("Ready")));
 
     update();
 }
 
 void LoopStationSampleWidget::requestFinished()
 {
-    if (m_reply->error() == QNetworkReply::NoError)
-        emit startDecoding(m_reply);
+    if (!m_reply || (sender() && sender() != m_reply.get())) return;
+    if (m_decoder && m_reply->error() == QNetworkReply::NoError) {
+        const auto data = m_reply->readAll();
+        m_reply->disconnect(this);
+        m_reply.reset();
+        m_decoding = true;
+        emit startDecoding(data, m_requestId);
+    }
     updateStatus();
 }
 
-void LoopStationSampleWidget::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform)
+void LoopStationSampleWidget::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, quint64 requestId)
 {
-    m_reply = nullptr;
+    if (requestId != m_requestId) return;
+    m_decoding = false;
     m_player.setBuffer(buffer);
     m_waveform = std::move(waveform);
     updateStatus();
@@ -315,12 +325,21 @@ void LoopStationSampleWidget::decodingFinished(const QAudioBuffer &buffer, Graph
 
 void LoopStationSampleWidget::startRequest()
 {
+    ++m_requestId;
+    m_decoding = false;
+    if (m_reply) {
+        m_reply->disconnect(this);
+        m_reply->abort();
+        m_reply.reset();
+    }
+    emit cancelDecoding();
     if (m_networkAccessManager && !m_presetId.isEmpty() && !m_filename.isEmpty())
     {
         QNetworkRequest request{QUrl{QString{"https://brunner.ninja/komposthaufen/groovepad/presets/extracted/%0/%1"}.arg(m_presetId, m_filename)}};
         request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
         request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, true);
-        m_reply = std::shared_ptr<QNetworkReply>{m_networkAccessManager->get(request)};
+        m_reply = std::shared_ptr<QNetworkReply>{m_networkAccessManager->get(request),
+            [](QNetworkReply *reply) { reply->deleteLater(); }};
         connect(m_reply.get(), &QNetworkReply::finished, this, &LoopStationSampleWidget::requestFinished);
     }
 

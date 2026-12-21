@@ -11,6 +11,8 @@ LoopStationPresetDetailWidget::LoopStationPresetDetailWidget(QWidget *parent) :
     m_ui->setupUi(this);
 
     m_ui->listViewTags->setModel(&m_tagsModel);
+    m_ui->listViewTags->setFixedHeight(4*(m_ui->listViewTags->fontMetrics().height()+4)
+                                      +2*m_ui->listViewTags->frameWidth());
 }
 
 LoopStationPresetDetailWidget::~LoopStationPresetDetailWidget() = default;
@@ -36,11 +38,15 @@ void LoopStationPresetDetailWidget::setPreset(const loopstation_presets::Preset 
 
     applyLineEdit(m_ui->lineEditId, preset.id);
     applyLineEdit(m_ui->lineEditTitle, preset.title);
-    applyLineEdit(m_ui->lineEditAudioPreviewUrl, preset.audioPreviewUrl);
+    m_ui->audioPreview->setSource(QUrl(preset.audioPreviewUrl.value_or(QString{})));
+    m_ui->audioPreview->setVisible(preset.audioPreviewUrl.has_value() && !preset.audioPreviewUrl->isEmpty());
+    m_ui->labelAudioPreviewUrl->setVisible(!m_ui->audioPreview->isHidden());
     applyLineEdit(m_ui->lineEditAuthor, preset.author);
     applySpinBox(m_ui->spinBoxBpm, preset.bpm);
     // TODO lessons
-    applyLineEdit(m_ui->lineEditCoverUrl, preset.coverUrl);
+    m_ui->imageCoverUrl->setSource(QUrl(preset.coverUrl.value_or(QString{})));
+    m_ui->imageCoverUrl->setVisible(preset.coverUrl.has_value() && !preset.coverUrl->isEmpty());
+    m_ui->labelCoverUrl->setVisible(!m_ui->imageCoverUrl->isHidden());
     applySpinBox(m_ui->spinBoxLoopLength, preset.loopLength);
     applyLineEdit(m_ui->lineEditOrderBy, preset.orderBy);
     // TODO pads
@@ -48,4 +54,10 @@ void LoopStationPresetDetailWidget::setPreset(const loopstation_presets::Preset 
     applyCheckBox(m_ui->checkBoxDeleted, preset.DELETED);
 
     m_tagsModel.setPreset(preset);
+}
+
+void LoopStationPresetDetailWidget::injectNetworkAccessManager(QNetworkAccessManager &manager)
+{
+    m_ui->imageCoverUrl->injectNetworkAccessManager(manager);
+    m_ui->audioPreview->injectNetworkAccessManager(manager);
 }

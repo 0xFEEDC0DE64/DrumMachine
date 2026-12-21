@@ -137,6 +137,12 @@ paDefault:
 MainWindow::~MainWindow()
 {
     m_paStream = nullptr;
+    if (m_midiIn.isPortOpen()) m_midiIn.closePort();
+    if (m_midiOut.isPortOpen()) m_midiOut.closePort();
+    // QObject children otherwise die after C++ members, including the network
+    // manager which owns their outstanding replies. Destroy users first.
+    disconnect(m_ui->tabWidget, nullptr, this, nullptr);
+    delete takeCentralWidget();
 
     m_decoderThread.exit();
     m_decoderThread.wait();

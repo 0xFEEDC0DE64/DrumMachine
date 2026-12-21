@@ -90,6 +90,14 @@
       <string>Properties</string>
      </attribute>
     </widget>
+    <widget class="QTreeView" name="filesView">
+     <property name="rootIsDecorated">
+      <bool>false</bool>
+     </property>
+     <attribute name="title">
+      <string>Samples</string>
+     </attribute>
+    </widget>
    </widget>
   </widget>
   <widget class="LoopStationSamplesWidget" name="samplesWidget" native="true"/>

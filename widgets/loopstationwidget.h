@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "loopstationpresetsmodel.h"
+#include "loopstationfilesmodel.h"
 
 namespace Ui { class LoopStationWidget; }
 namespace midi { struct MidiMessage; }
@@ -52,6 +53,7 @@ private:
 
     LoopStationPresetsModel m_presetsModel;
     QSortFilterProxyModel m_presetsProxyModel;
+    LoopStationFilesModel m_filesModel;
 
     QNetworkAccessManager *m_networkAccessManager{};
 

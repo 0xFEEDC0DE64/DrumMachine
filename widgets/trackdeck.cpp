@@ -90,7 +90,10 @@ TrackDeck::TrackDeck(QWidget *parent) :
     updatePlaybackBpm();
 }
 
-TrackDeck::~TrackDeck() = default;
+TrackDeck::~TrackDeck()
+{
+    AudioDecoder::destroy(m_decoder);
+}
 
 void TrackDeck::loadTrack(const QString &filename)
 {
@@ -109,7 +112,7 @@ void TrackDeck::injectDecodingThread(QThread &thread)
         connect(m_decoder.get(), &AudioDecoder::decodingFinished, this, &TrackDeck::decodingFinished);
         if (!m_filename.isEmpty())
             m_decoder->startDecodingFilename(m_filename);
-    });
+    }, Qt::BlockingQueuedConnection);
 }
 
 void TrackDeck::writeSamples(frame_t *begin, frame_t *end)

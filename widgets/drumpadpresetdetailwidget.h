@@ -6,6 +6,8 @@
 
 #include "drumpadpresettagsmodel.h"
 
+class QNetworkAccessManager;
+
 namespace Ui { class DrumPadPresetDetailWidget; }
 namespace drumpad_presets { struct Preset; }
 
@@ -16,6 +18,8 @@ class DrumPadPresetDetailWidget : public QScrollArea
 public:
     explicit DrumPadPresetDetailWidget(QWidget *parent = nullptr);
     ~DrumPadPresetDetailWidget() override;
+
+    void injectNetworkAccessManager(QNetworkAccessManager &manager);
 
     void setPreset(const drumpad_presets::Preset &preset);
 

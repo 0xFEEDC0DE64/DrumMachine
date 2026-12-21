@@ -14,7 +14,6 @@ enum {
     ColumnOrderBy,
     ColumnVersion,
     ColumnTempo,
-    ColumnIcon,
     ColumnPrice,
     ColumnPriceForSession,
     ColumnHasInfo,
@@ -23,12 +22,7 @@ enum {
     ColumnDifficulty,
     ColumnSample,
     ColumnAudioPreview1Name,
-    ColumnAudioPreview1URL,
     ColumnAudioPreview2Name,
-    ColumnAudioPreview2URL,
-    ColumnImagePreview1,
-    ColumnVideoPreview,
-    ColumnVideoTutorial,
     NumberOfColumns
 };
 
@@ -210,7 +204,6 @@ QVariant DrumPadPresetsModel::data(const QModelIndex &index, int role) const
     case ColumnOrderBy: return handleData(preset.orderBy);
     case ColumnVersion: return handleData(preset.version);
     case ColumnTempo: return handleData(preset.tempo);
-    case ColumnIcon: return handleData(preset.icon);
     case ColumnPrice: return handleData(preset.price);
     case ColumnPriceForSession: return handleData(preset.priceForSession);
     case ColumnHasInfo: return handleData(preset.hasInfo);
@@ -219,12 +212,7 @@ QVariant DrumPadPresetsModel::data(const QModelIndex &index, int role) const
     case ColumnDifficulty: return handleData(preset.difficulty);
     case ColumnSample: return handleData(preset.sample);
     case ColumnAudioPreview1Name: return handleData(preset.audioPreview1Name);
-    case ColumnAudioPreview1URL: return handleData(preset.audioPreview1URL);
     case ColumnAudioPreview2Name: return handleData(preset.audioPreview2Name);
-    case ColumnAudioPreview2URL: return handleData(preset.audioPreview2URL);
-    case ColumnImagePreview1: return handleData(preset.imagePreview1);
-    case ColumnVideoPreview: return handleData(preset.videoPreview);
-    case ColumnVideoTutorial: return handleData(preset.videoTutorial);
     }
 
     Q_UNREACHABLE();
@@ -251,7 +239,6 @@ QVariant DrumPadPresetsModel::headerData(int section, Qt::Orientation orientatio
     case ColumnOrderBy: return tr("orderBy");
     case ColumnVersion: return tr("version");
     case ColumnTempo: return tr("tempo");
-    case ColumnIcon: return tr("icon");
     case ColumnPrice: return tr("price");
     case ColumnPriceForSession: return tr("priceForSession");
     case ColumnHasInfo: return tr("hasInfo");
@@ -260,12 +247,7 @@ QVariant DrumPadPresetsModel::headerData(int section, Qt::Orientation orientatio
     case ColumnDifficulty: return tr("difficulty");
     case ColumnSample: return tr("sample");
     case ColumnAudioPreview1Name: return tr("audioPreview1Name");
-    case ColumnAudioPreview1URL: return tr("audioPreview1URL");
     case ColumnAudioPreview2Name: return tr("audioPreview2Name");
-    case ColumnAudioPreview2URL: return tr("audioPreview2URL");
-    case ColumnImagePreview1: return tr("imagePreview1");
-    case ColumnVideoPreview: return tr("videoPreview");
-    case ColumnVideoTutorial: return tr("videoTutorial");
     }
 
     Q_UNREACHABLE();

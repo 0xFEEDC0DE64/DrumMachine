@@ -1,4 +1,4 @@
-QT = core multimedia gui widgets network
+QT += core multimedia gui widgets network concurrent
 
 CONFIG += c++latest
 
@@ -13,7 +13,9 @@ DEFINES += QT_DEPRECATED_WARNINGS QT_DISABLE_DEPRECATED_BEFORE=0x060000
 
 SOURCES += \
     audiodecoder.cpp \
+    audioeffects.cpp \
     audioformat.cpp \
+    audiopeaklevels.cpp \
     audioplayer.cpp \
     drummachinesettings.cpp \
     drumpadfilesmodel.cpp \
@@ -23,6 +25,7 @@ SOURCES += \
     drumpadpresettagsmodel.cpp \
     graphrenderer.cpp \
     jsonconverters.cpp \
+    loopstationfilesmodel.cpp \
     loopstationjsonconverters.cpp \
     loopstationpresets.cpp \
     loopstationpresetsmodel.cpp \
@@ -32,8 +35,11 @@ SOURCES += \
     midiinwrapper.cpp \
     midilearnsetting.cpp \
     midioutwrapper.cpp \
+    previewstream.cpp \
     synthisizer.cpp \
     treetotableproxymodel.cpp \
+    widgets/audiopreviewwidget.cpp \
+    widgets/continuouscontrols.cpp \
     widgets/djwidget.cpp \
     widgets/drumpadpresetdetailwidget.cpp \
     widgets/drumpadsampleswidget.cpp \
@@ -41,6 +47,7 @@ SOURCES += \
     widgets/drumpadsequencerwidget.cpp \
     widgets/drumpadsettingsdialog.cpp \
     widgets/drumpadwidget.cpp \
+    widgets/imagepropertywidget.cpp \
     widgets/loopstationpresetdetailwidget.cpp \
     widgets/loopstationsampleswidget.cpp \
     widgets/loopstationsamplewidget.cpp \
@@ -49,6 +56,7 @@ SOURCES += \
     widgets/mainwindow.cpp \
     widgets/midibutton.cpp \
     widgets/miditabwidget.cpp \
+    widgets/peakmeter.cpp \
     widgets/previewwidget.cpp \
     widgets/scratchwidget.cpp \
     widgets/settingsdialog.cpp \
@@ -57,7 +65,9 @@ SOURCES += \
 
 HEADERS += \
     audiodecoder.h \
+    audioeffects.h \
     audioformat.h \
+    audiopeaklevels.h \
     audioplayer.h \
     drummachinesettings.h \
     drumpadfilesmodel.h \
@@ -67,6 +77,7 @@ HEADERS += \
     drumpadpresettagsmodel.h \
     graphrenderer.h \
     jsonconverters.h \
+    loopstationfilesmodel.h \
     loopstationjsonconverters.h \
     loopstationpresets.h \
     loopstationpresetsmodel.h \
@@ -75,8 +86,11 @@ HEADERS += \
     midiinwrapper.h \
     midilearnsetting.h \
     midioutwrapper.h \
+    previewstream.h \
     synthisizer.h \
     treetotableproxymodel.h \
+    widgets/audiopreviewwidget.h \
+    widgets/continuouscontrols.h \
     widgets/djwidget.h \
     widgets/drumpadpresetdetailwidget.h \
     widgets/drumpadsampleswidget.h \
@@ -84,6 +98,7 @@ HEADERS += \
     widgets/drumpadsequencerwidget.h \
     widgets/drumpadsettingsdialog.h \
     widgets/drumpadwidget.h \
+    widgets/imagepropertywidget.h \
     widgets/loopstationpresetdetailwidget.h \
     widgets/loopstationsampleswidget.h \
     widgets/loopstationsamplewidget.h \
@@ -92,6 +107,7 @@ HEADERS += \
     widgets/mainwindow.h \
     widgets/midibutton.h \
     widgets/miditabwidget.h \
+    widgets/peakmeter.h \
     widgets/previewwidget.h \
     widgets/scratchwidget.h \
     widgets/settingsdialog.h \
@@ -115,9 +131,3 @@ FORMS += \
     widgets/settingsdialog.ui \
     widgets/synthisizerwidget.ui \
     widgets/trackdeck.ui
-
-SOURCES += audioeffects.cpp widgets/continuouscontrols.cpp widgets/peakmeter.cpp
-HEADERS += audioeffects.h widgets/continuouscontrols.h widgets/peakmeter.h
-
-SOURCES += audiopeaklevels.cpp
-HEADERS += audiopeaklevels.h

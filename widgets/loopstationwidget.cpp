@@ -14,7 +14,8 @@
 
 LoopStationWidget::LoopStationWidget(QWidget *parent) :
     QSplitter{parent},
-    m_ui{std::make_unique<Ui::LoopStationWidget>()}
+    m_ui{std::make_unique<Ui::LoopStationWidget>()},
+    m_filesModel{this}
 {
     m_ui->setupUi(this);
 
@@ -30,6 +31,7 @@ LoopStationWidget::LoopStationWidget(QWidget *parent) :
     m_ui->presetsView->setModel(&m_presetsProxyModel);
 
     m_presetsProxyModel.setFilterKeyColumn(1);
+    m_ui->filesView->setModel(&m_filesModel);
 
     connect(m_ui->lineEdit, &QLineEdit::textChanged, &m_presetsProxyModel, &QSortFilterProxyModel::setFilterFixedString);
 
@@ -46,6 +48,7 @@ void LoopStationWidget::writeSamples(frame_t *begin, frame_t *end)
 void LoopStationWidget::injectNetworkAccessManager(QNetworkAccessManager &networkAccessManager)
 {
     m_networkAccessManager = &networkAccessManager;
+    m_ui->presetDetailWidget->injectNetworkAccessManager(networkAccessManager);
     loadPresets();
     m_ui->samplesWidget->injectNetworkAccessManager(networkAccessManager);
 }
@@ -122,6 +125,7 @@ void LoopStationWidget::currentRowChanged(const QModelIndex &current)
 {
     if (!current.isValid())
     {
+        m_filesModel.setPreset({});
         Q_ASSERT(m_settings);
         if (m_settings)
             m_settings->setLoopstationLastPresetId(QString{});
@@ -139,6 +143,7 @@ void LoopStationWidget::currentRowChanged(const QModelIndex &current)
         qWarning() << "no settings available";
 
     m_ui->presetDetailWidget->setPreset(preset);
+    m_filesModel.setPreset(preset);
     m_ui->samplesWidget->setPreset(preset);
 }
 

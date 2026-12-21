@@ -46,10 +46,10 @@
     <item row="2" column="0">
      <widget class="QLabel" name="labelAudioPreviewUrl">
       <property name="text">
-       <string>audioPreviewUrl:</string>
+       <string>Audio preview:</string>
       </property>
       <property name="buddy">
-       <cstring>lineEditAudioPreviewUrl</cstring>
+       <cstring>audioPreview</cstring>
       </property>
      </widget>
     </item>
@@ -79,7 +79,7 @@
        <string>coverUrl:</string>
       </property>
       <property name="buddy">
-       <cstring>lineEditCoverUrl</cstring>
+       <cstring>imageCoverUrl</cstring>
       </property>
      </widget>
     </item>
@@ -154,14 +154,7 @@
      </widget>
     </item>
     <item row="2" column="1">
-     <widget class="QLineEdit" name="lineEditAudioPreviewUrl">
-      <property name="enabled">
-       <bool>false</bool>
-      </property>
-      <property name="readOnly">
-       <bool>true</bool>
-      </property>
-     </widget>
+     <widget class="AudioPreviewWidget" name="audioPreview"/>
     </item>
     <item row="3" column="1">
      <widget class="QLineEdit" name="lineEditAuthor">
@@ -175,6 +168,12 @@
     </item>
     <item row="4" column="1">
      <widget class="QSpinBox" name="spinBoxBpm">
+      <property name="readOnly">
+       <bool>true</bool>
+      </property>
+      <property name="buttonSymbols">
+       <enum>QAbstractSpinBox::NoButtons</enum>
+      </property>
       <property name="enabled">
        <bool>false</bool>
       </property>
@@ -187,17 +186,16 @@
      </widget>
     </item>
     <item row="5" column="1">
-     <widget class="QLineEdit" name="lineEditCoverUrl">
-      <property name="enabled">
-       <bool>false</bool>
-      </property>
-      <property name="readOnly">
-       <bool>true</bool>
-      </property>
-     </widget>
+     <widget class="ImagePropertyWidget" name="imageCoverUrl"/>
     </item>
     <item row="6" column="1">
      <widget class="QSpinBox" name="spinBoxLoopLength">
+      <property name="readOnly">
+       <bool>true</bool>
+      </property>
+      <property name="buttonSymbols">
+       <enum>QAbstractSpinBox::NoButtons</enum>
+      </property>
       <property name="enabled">
        <bool>false</bool>
       </property>
@@ -262,6 +260,18 @@
    </layout>
   </widget>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>AudioPreviewWidget</class>
+   <extends>QWidget</extends>
+   <header>widgets/audiopreviewwidget.h</header>
+  </customwidget>
+  <customwidget>
+   <class>ImagePropertyWidget</class>
+   <extends>QWidget</extends>
+   <header>widgets/imagepropertywidget.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

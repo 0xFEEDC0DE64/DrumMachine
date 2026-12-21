@@ -10,7 +10,7 @@
 #include "graphrenderer.h"
 
 class QAudioBuffer;
-class QIODevice;
+class QBuffer;
 
 class AudioDecoder : public QObject
 {
@@ -18,14 +18,18 @@ class AudioDecoder : public QObject
 
 public:
     explicit AudioDecoder(QObject *parent = nullptr);
+    ~AudioDecoder() override;
+    static void destroy(std::unique_ptr<AudioDecoder> &decoder);
 
 signals:
     void progress(int progress, int total);
     void decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform);
+    void dataDecoded(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, quint64 requestId);
 
 public slots:
     void startDecodingFilename(const QString &filename);
-    void startDecodingDevice(std::shared_ptr<QIODevice> device);
+    void startDecodingData(QByteArray data, quint64 requestId);
+    void cancel();
 
 private slots:
     void error(const QAudioDecoder::Error error);
@@ -34,10 +38,10 @@ private slots:
     void durationChanged(const qint64 duration);
 
 private:
-    std::shared_ptr<QIODevice> m_device;
-    QAudioDecoder m_decoder;
+    void createDecoder();
+    std::unique_ptr<QBuffer> m_device;
+    std::unique_ptr<QAudioDecoder> m_decoder;
+    quint64 m_requestId{};
     QByteArray m_bytearray;
     QDateTime m_lastProgressUpdate;
 };
-
-Q_DECLARE_METATYPE(std::shared_ptr<QIODevice>)

@@ -58,7 +58,8 @@ public:
 
 signals:
     void chokeTriggered(int choke);
-    void startDecoding(std::shared_ptr<QIODevice> device);
+    void startDecoding(QByteArray data, quint64 requestId);
+    void cancelDecoding();
     void sendMidi(const midi::MidiMessage &midiMsg);
 
 protected:
@@ -67,7 +68,7 @@ protected:
 private slots:
     void updateStatus();
     void requestFinished();
-    void decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform);
+    void decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, quint64 requestId);
 
 private:
     void startRequest();
@@ -77,6 +78,8 @@ private:
     DrumMachineSettings *m_settings{};
 
     std::shared_ptr<QNetworkReply> m_reply;
+    quint64 m_requestId{};
+    bool m_decoding{};
 
     std::unique_ptr<AudioDecoder> m_decoder;
 

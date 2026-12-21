@@ -6,6 +6,8 @@
 
 #include "loopstationpresettagsmodel.h"
 
+class QNetworkAccessManager;
+
 namespace Ui { class LoopStationPresetDetailWidget; }
 namespace loopstation_presets { struct Preset; }
 
@@ -16,6 +18,8 @@ class LoopStationPresetDetailWidget : public QScrollArea
 public:
     explicit LoopStationPresetDetailWidget(QWidget *parent = nullptr);
     ~LoopStationPresetDetailWidget() override;
+
+    void injectNetworkAccessManager(QNetworkAccessManager &manager);
 
     void setPreset(const loopstation_presets::Preset &preset);
 

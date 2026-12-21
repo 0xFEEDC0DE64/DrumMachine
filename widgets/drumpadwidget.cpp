@@ -54,6 +54,7 @@ void DrumPadWidget::writeSamples(frame_t *begin, frame_t *end)
 void DrumPadWidget::injectNetworkAccessManager(QNetworkAccessManager &networkAccessManager)
 {
     m_networkAccessManager = &networkAccessManager;
+    m_ui->presetDetailWidget->injectNetworkAccessManager(networkAccessManager);
     loadPresets();
     m_ui->samplesWidget->injectNetworkAccessManager(networkAccessManager);
 }
