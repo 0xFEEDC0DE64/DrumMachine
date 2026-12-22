@@ -8,7 +8,8 @@
 #include <QString>
 #include <QDateTime>
 
-namespace drumpad_presets {
+namespace drumpad_presets
+{
 
 struct Filter
 {

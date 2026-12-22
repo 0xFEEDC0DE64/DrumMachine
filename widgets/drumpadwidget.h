@@ -8,13 +8,20 @@
 #include "drumpadpresetsmodel.h"
 #include "drumpadfilesmodel.h"
 
-namespace Ui { class DrumPadWidget; }
+namespace Ui
+{
+class DrumPadWidget;
+}
 class QModelIndex;
 class QNetworkAccessManager;
 class QThread;
 class DrumMachineSettings;
 class QNetworkReply;
-namespace midi { struct MidiMessage; }
+
+namespace midi
+{
+struct MidiMessage;
+}
 struct frame_t;
 
 class DrumPadWidget : public QSplitter

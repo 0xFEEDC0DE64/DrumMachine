@@ -11,10 +11,23 @@
 
 class QLabel;
 class DrumPadSamplesWidget;
-namespace Ui { class DrumPadSequencerWidget; }
-namespace drumpad_presets { struct Preset; struct Sequence; }
+
+namespace Ui
+{
+class DrumPadSequencerWidget;
+}
+
+namespace drumpad_presets
+{
+struct Preset;
+struct Sequence;
+}
 class DrumMachineSettings;
-namespace midi { struct MidiMessage; }
+
+namespace midi
+{
+struct MidiMessage;
+}
 
 class DrumPadSequencerWidget : public QWidget
 {
@@ -30,7 +43,11 @@ public:
 
     void setPreset(const drumpad_presets::Preset &preset);
     void bindSamples(DrumPadSamplesWidget &samples);
-    StepSequencer &playback() { return m_playback; }
+
+    StepSequencer &playback()
+    {
+        return m_playback;
+    }
 
 signals:
     void sendMidi(const midi::MidiMessage &midiMsg);
@@ -61,7 +78,13 @@ private:
 
     DrumMachineSettings *m_settings{};
 
-    struct Sequence { QString name; QVector<quint32> steps; int length{16}; };
+    struct Sequence
+    {
+        QString name;
+        QVector<quint32> steps;
+        int length{16};
+    };
+
     QVector<Sequence> m_sequences;
     int m_selected{-1};
     QString m_presetId;

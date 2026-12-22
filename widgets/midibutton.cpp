@@ -82,10 +82,9 @@ void MidiButton::midiReceived(const midi::MidiMessage &message)
             return;
 
         setLearnSetting(MidiLearnSetting{
-                            .cmd = message.cmd == midi::Command::NoteOff ? midi::Command::NoteOn : message.cmd,
-                            .channel = message.channel,
-                            .note = message.note
-                        });
+            .cmd = message.cmd == midi::Command::NoteOff ? midi::Command::NoteOn : message.cmd,
+            .channel = message.channel,
+            .note = message.note});
 
         learn();
     }
@@ -107,7 +106,7 @@ void MidiButton::midiReceived(const midi::MidiMessage &message)
                     emit pressed();
                 }
                 else
-            Q_FALLTHROUGH();
+                    Q_FALLTHROUGH();
             case midi::Command::NoteOff:
                 emit released();
                 break;

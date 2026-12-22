@@ -47,8 +47,11 @@ QStringList MidiOutWrapper::portNames()
 
 void MidiOutWrapper::sendMessage(const midi::MidiMessage &midiMsg)
 {
-    union Helper {
-        Helper() {}
+    union Helper
+    {
+        Helper()
+        {
+        }
 
         midi::MidiMessage midiMsg;
         unsigned char buf[sizeof(midiMsg)];

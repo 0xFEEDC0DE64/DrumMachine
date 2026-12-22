@@ -4,8 +4,10 @@
 
 #include "jsonconverters.h"
 
-namespace json_converters {
-namespace loopstation {
+namespace json_converters
+{
+namespace loopstation
+{
 
 loopstation_presets::PresetsConfig parsePresetsConfig(const QJsonObject &jsonObj)
 {
@@ -198,7 +200,6 @@ std::map<QString, std::vector<loopstation_presets::LessonPad>> parseLessonPadVec
         map[iter.key()] = parseLessonPadVector(iter.value());
 
     return map;
-
 }
 
 std::vector<loopstation_presets::LessonPad> parseLessonPadVector(const QJsonValue &jsonValue)

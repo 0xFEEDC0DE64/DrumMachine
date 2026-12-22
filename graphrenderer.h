@@ -29,7 +29,11 @@ class Waveform
 public:
     explicit Waveform(const QAudioBuffer &buffer);
 
-    qint64 frameCount() const { return m_frameCount; }
+    qint64 frameCount() const
+    {
+        return m_frameCount;
+    }
+
     Peak sample(double firstFrame, double lastFrame) const;
 
 private:

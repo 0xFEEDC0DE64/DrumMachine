@@ -25,48 +25,66 @@ TrackDeck::TrackDeck(QWidget *parent) :
 {
     m_ui->setupUi(this);
     m_ui->progressBar->hide();
-    connect(&TrackMetadataCache::instance(),&TrackMetadataCache::ready,this,[this](const TrackMetadata &metadata) {
-        if (metadata.path==m_filename && metadata.matches(m_trackFile))
-            m_ui->trackHeader->setTrack(m_filename,metadata);
-    });
-    auto *meter = new PeakMeter(m_levels, this, PeakMeter::Style::Bars);
+    connect(&TrackMetadataCache::instance(), &TrackMetadataCache::ready, this, [this](const TrackMetadata &metadata)
+            {
+                if (metadata.path == m_filename && metadata.matches(m_trackFile))
+                    m_ui->trackHeader->setTrack(m_filename, metadata);
+            });
+    auto *meter = new PeakMeter{m_levels, this, PeakMeter::Style::Bars};
     meter->setObjectName("deckPeakMeter");
     meter->setToolTip(tr("Deck peaks after volume and EQ/filter, before crossfader/master.\nRed bars indicate peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
     m_ui->horizontalLayout->removeItem(m_ui->horizontalSpacer);
     delete m_ui->horizontalSpacer;
-    m_ui->horizontalSpacer=nullptr;
+    m_ui->horizontalSpacer = nullptr;
     m_ui->horizontalLayout->insertWidget(2, meter, 1);
     connect(&m_player, &AudioPlayer::bufferChanged, meter, &PeakMeter::reset);
-    const auto bindEq = [this](QDial *dial, AudioEffects::Parameter parameter) {
+    const auto bindEq = [this](QDial *dial, AudioEffects::Parameter parameter)
+    {
         dial->setToolTip(tr("EQ: −24 to +12 dB; double-click resets"));
-        connect(dial, &QDial::valueChanged, this, [this, parameter](int v) { m_effects.set(parameter, v/100.f); });
+        connect(dial, &QDial::valueChanged, this, [this, parameter](int v)
+                {
+                    m_effects.set(parameter, v / 100.f);
+                });
     };
     bindEq(m_ui->dialLow, AudioEffects::Low);
     bindEq(m_ui->dialMid, AudioEffects::Mid);
     bindEq(m_ui->dialHigh, AudioEffects::High);
-    connect(m_ui->dialFilter, &QDial::valueChanged, this, [this](int v) { m_effects.set(AudioEffects::Sweep, v/100.f); });
+    connect(m_ui->dialFilter, &QDial::valueChanged, this, [this](int v)
+            {
+                m_effects.set(AudioEffects::Sweep, v / 100.f);
+            });
 
     m_loopGroup.addButton(m_ui->pushButtonLoopOff, -1);
     m_loopGroup.addButton(m_ui->pushButtonLoop1, 1);
     m_loopGroup.addButton(m_ui->pushButtonLoop2, 2);
     m_loopGroup.addButton(m_ui->pushButtonLoop4, 4);
     m_loopGroup.addButton(m_ui->pushButtonLoop8, 8);
-    connect(&m_loopGroup, &QButtonGroup::idClicked, [&player=m_player,&bpmInput=*m_ui->doubleSpinBoxBpm](int id){
-        const auto position = player.position();
+    connect(&m_loopGroup, &QButtonGroup::idClicked, [&player = m_player, &bpmInput = *m_ui->doubleSpinBoxBpm](int id)
+            {
+                const auto position = player.position();
 
-        const auto bpm = bpmInput.value();
-        const auto beatsPerSecond = bpm / 60.;
-        const auto framesPerBeat = frameRate / beatsPerSecond;
+                const auto bpm = bpmInput.value();
+                const auto beatsPerSecond = bpm / 60.;
+                const auto framesPerBeat = frameRate / beatsPerSecond;
 
-        switch (id)
-        {
-        case 1: player.setLoop(std::make_pair(position, position + (framesPerBeat/4))); break;
-        case 2: player.setLoop(std::make_pair(position, position + (framesPerBeat/2))); break;
-        case 4: player.setLoop(std::make_pair(position, position + framesPerBeat)); break;
-        case 8: player.setLoop(std::make_pair(position, position + (framesPerBeat*2))); break;
-        default: player.setLoop({});
-        }
-    });
+                switch (id)
+                {
+                case 1:
+                    player.setLoop(std::make_pair(position, position + (framesPerBeat / 4)));
+                    break;
+                case 2:
+                    player.setLoop(std::make_pair(position, position + (framesPerBeat / 2)));
+                    break;
+                case 4:
+                    player.setLoop(std::make_pair(position, position + framesPerBeat));
+                    break;
+                case 8:
+                    player.setLoop(std::make_pair(position, position + (framesPerBeat * 2)));
+                    break;
+                default:
+                    player.setLoop({});
+                }
+            });
 
     connect(m_ui->pushButtonBpm, &QAbstractButton::pressed, this, &TrackDeck::bpmTap);
 
@@ -75,7 +93,10 @@ TrackDeck::TrackDeck(QWidget *parent) :
 
     connect(m_ui->sliderZoom, &QAbstractSlider::valueChanged, m_ui->scratchWidget, &ScratchWidget::setBeatWidth);
     connect(m_ui->sliderSpeed, &QAbstractSlider::valueChanged, this, &TrackDeck::speedChanged);
-    connect(m_ui->sliderVolume, &QAbstractSlider::valueChanged, &m_player, [&player=m_player](int value){ player.setVolume(float(value)/100.f); });
+    connect(m_ui->sliderVolume, &QAbstractSlider::valueChanged, &m_player, [&player = m_player](int value)
+            {
+                player.setVolume(float(value) / 100.f);
+            });
 
     connect(m_ui->previewWidget, &PreviewWidget::positionSelected, &m_player, &AudioPlayer::setPosition);
     connect(&m_player, &AudioPlayer::positionChanged, m_ui->previewWidget, &PreviewWidget::setPosition);
@@ -101,12 +122,13 @@ TrackDeck::~TrackDeck()
 
 void TrackDeck::loadTrack(const QString &filename)
 {
-    const QFileInfo file(filename);
-    if (!TrackMetadataCache::isAudioFile(file)) return;
-    m_trackFile=file;
+    const QFileInfo file{filename};
+    if (!TrackMetadataCache::isAudioFile(file))
+        return;
+    m_trackFile = file;
     m_filename = file.absoluteFilePath();
     m_ui->trackHeader->setTrack(m_filename);
-    TrackMetadataCache::instance().request(file,true);
+    TrackMetadataCache::instance().request(file, true);
     m_player.setBuffer({});
     m_ui->previewWidget->setWaveform({});
     m_ui->scratchWidget->setWaveform({});
@@ -117,29 +139,35 @@ void TrackDeck::loadTrack(const QString &filename)
 
 void TrackDeck::injectDecodingThread(QThread &thread)
 {
-    QMetaObject::invokeMethod(QAbstractEventDispatcher::instance(&thread), [this](){
-        m_decoder = std::make_unique<AudioDecoder>();
-        connect(this, &TrackDeck::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingFilename);
-        connect(m_decoder.get(), &AudioDecoder::progress, this, &TrackDeck::decodingProgress);
-        connect(m_decoder.get(), &AudioDecoder::filenameDecoded, this,
-                [this](const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, const QString &filename) {
-            if (filename==m_filename) decodingFinished(buffer,std::move(waveform));
-        });
-        if (!m_filename.isEmpty())
-            m_decoder->startDecodingFilename(m_filename);
-    }, Qt::BlockingQueuedConnection);
+    QMetaObject::invokeMethod(QAbstractEventDispatcher::instance(&thread), [this]()
+                              {
+                                  m_decoder = std::make_unique<AudioDecoder>();
+                                  connect(this, &TrackDeck::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingFilename);
+                                  connect(m_decoder.get(), &AudioDecoder::progress, this, &TrackDeck::decodingProgress);
+                                  connect(m_decoder.get(), &AudioDecoder::filenameDecoded, this,
+                                          [this](const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, const QString &filename)
+                                          {
+                                              if (filename == m_filename)
+                                                  decodingFinished(buffer, std::move(waveform));
+                                          });
+                                  if (!m_filename.isEmpty())
+                                      m_decoder->startDecodingFilename(m_filename);
+                              },
+                              Qt::BlockingQueuedConnection);
 }
 
 void TrackDeck::writeSamples(frame_t *begin, frame_t *end)
 {
-    while (begin != end) {
+    while (begin != end)
+    {
         std::array<frame_t, 256> buffer{};
-        const auto count = std::min<std::ptrdiff_t>(buffer.size(), end-begin);
-        m_player.writeSamples(buffer.data(), buffer.data()+count);
-        m_effects.process(buffer.data(), buffer.data()+count);
-        m_levels.measure(buffer.data(), buffer.data()+count);
-        for (int i=0; i<count; ++i)
-            for (int c=0; c<2; ++c) begin[i][c] += buffer[i][c];
+        const auto count = std::min<std::ptrdiff_t>(buffer.size(), end - begin);
+        m_player.writeSamples(buffer.data(), buffer.data() + count);
+        m_effects.process(buffer.data(), buffer.data() + count);
+        m_levels.measure(buffer.data(), buffer.data() + count);
+        for (int i = 0; i < count; ++i)
+            for (int c = 0; c < 2; ++c)
+                begin[i][c] += buffer[i][c];
         begin += count;
     }
 }
@@ -158,17 +186,22 @@ void TrackDeck::setMirrored(bool mirrored)
     }
 }
 
-namespace {
-QString droppedTrack(const QMimeData *mime) {
-    const auto urls=mime->urls();
-    if (urls.size()!=1 || !urls.front().isLocalFile()) return {};
-    const QFileInfo file(urls.front().toLocalFile());
+namespace
+{
+QString droppedTrack(const QMimeData *mime)
+{
+    const auto urls = mime->urls();
+    if (urls.size() != 1 || !urls.front().isLocalFile())
+        return {};
+    const QFileInfo file{urls.front().toLocalFile()};
     return TrackMetadataCache::isAudioFile(file) ? file.absoluteFilePath() : QString{};
 }
 }
+
 void TrackDeck::dragEnterEvent(QDragEnterEvent *event)
 {
-    if (!droppedTrack(event->mimeData()).isEmpty()) {
+    if (!droppedTrack(event->mimeData()).isEmpty())
+    {
         event->setDropAction(Qt::CopyAction);
         event->accept();
     }
@@ -181,8 +214,9 @@ void TrackDeck::dragLeaveEvent(QDragLeaveEvent *event)
 
 void TrackDeck::dropEvent(QDropEvent *event)
 {
-    const auto filename=droppedTrack(event->mimeData());
-    if (filename.isEmpty()) return;
+    const auto filename = droppedTrack(event->mimeData());
+    if (filename.isEmpty())
+        return;
     loadTrack(filename);
     event->setDropAction(Qt::CopyAction);
     event->accept();
@@ -198,14 +232,12 @@ void TrackDeck::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::Wave
 {
     m_player.setBuffer(buffer);
 
-
     for (auto *btn : m_loopGroup.buttons())
         btn->setEnabled(true);
 
     m_ui->previewWidget->setWaveform(waveform);
     m_ui->scratchWidget->setWaveform(std::move(waveform));
     m_ui->progressBar->hide();
-
 }
 
 void TrackDeck::scratchBegin()
@@ -238,7 +270,7 @@ void TrackDeck::scratchEnd()
 
 void TrackDeck::speedChanged(int value)
 {
-    m_player.setSpeed(float(value)/100.f);
+    m_player.setSpeed(float(value) / 100.f);
 }
 
 void TrackDeck::updatePlayButtonText(bool playing)
@@ -254,10 +286,10 @@ void TrackDeck::bpmTap()
     {
         std::get<1>(*m_bpmTap) = position;
         std::get<2>(*m_bpmTap)++;
-        const auto framesPerBeat = (std::get<1>(*m_bpmTap)-std::get<0>(*m_bpmTap))/std::get<2>(*m_bpmTap);
+        const auto framesPerBeat = (std::get<1>(*m_bpmTap) - std::get<0>(*m_bpmTap)) / std::get<2>(*m_bpmTap);
         m_ui->scratchWidget->setFramesPerBeat(framesPerBeat);
-        const auto beatsPerSecond = frameRate/framesPerBeat;
-        const auto bpm = 60.*beatsPerSecond;
+        const auto beatsPerSecond = frameRate / framesPerBeat;
+        const auto bpm = 60. * beatsPerSecond;
         m_ui->doubleSpinBoxBpm->setValue(bpm);
     }
     else
@@ -271,10 +303,10 @@ void TrackDeck::bpmTap()
 
 void TrackDeck::timeout()
 {
-    const auto framesPerBeat = (std::get<1>(*m_bpmTap)-std::get<0>(*m_bpmTap))/std::get<2>(*m_bpmTap);
+    const auto framesPerBeat = (std::get<1>(*m_bpmTap) - std::get<0>(*m_bpmTap)) / std::get<2>(*m_bpmTap);
     m_ui->scratchWidget->setFramesPerBeat(framesPerBeat);
-    const auto beatsPerSecond = frameRate/framesPerBeat;
-    const auto bpm = 60.*beatsPerSecond;
+    const auto beatsPerSecond = frameRate / framesPerBeat;
+    const auto bpm = 60. * beatsPerSecond;
     m_ui->pushButtonBpm->setText(tr("BPM tap"));
     m_ui->doubleSpinBoxBpm->setValue(bpm);
     m_bpmTap = {};

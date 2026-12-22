@@ -11,6 +11,9 @@ static constexpr auto codec = "audio/pcm";
 static constexpr QAudioFormat::Endian byteOrder = QAudioFormat::LittleEndian;
 static constexpr QAudioFormat::SampleType sampleType = QAudioFormat::Float;
 using sample_t = float;
-struct frame_t : std::array<sample_t, channelCount> {};
+
+struct frame_t : std::array<sample_t, channelCount>
+{
+};
 
 const QAudioFormat &audioFormat();

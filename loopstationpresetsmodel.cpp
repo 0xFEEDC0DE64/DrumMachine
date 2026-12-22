@@ -7,7 +7,8 @@
 
 #include "loopstationpresets.h"
 
-enum {
+enum
+{
     ColumnId,
     ColumnTitle,
     ColumnAuthor,
@@ -193,14 +194,22 @@ QVariant LoopStationPresetsModel::data(const QModelIndex &index, int role) const
 
         return handleData(preset.id);
     }
-    case ColumnTitle: return handleData(preset.title);
-    case ColumnAuthor: return handleData(preset.author);
-    case ColumnBpm: return handleData(preset.bpm);
-    case ColumnLoopLength: return handleData(preset.loopLength);
-    case ColumnOrderBy: return handleData(preset.orderBy);
-    case ColumnPremium: return handleData(preset.premium);
-    case ColumnTags: return handleStringVectorData(preset.tags);
-    case ColumnDELETED: return handleData(preset.DELETED);
+    case ColumnTitle:
+        return handleData(preset.title);
+    case ColumnAuthor:
+        return handleData(preset.author);
+    case ColumnBpm:
+        return handleData(preset.bpm);
+    case ColumnLoopLength:
+        return handleData(preset.loopLength);
+    case ColumnOrderBy:
+        return handleData(preset.orderBy);
+    case ColumnPremium:
+        return handleData(preset.premium);
+    case ColumnTags:
+        return handleStringVectorData(preset.tags);
+    case ColumnDELETED:
+        return handleData(preset.DELETED);
     }
 
     Q_UNREACHABLE();
@@ -221,15 +230,24 @@ QVariant LoopStationPresetsModel::headerData(int section, Qt::Orientation orient
 
     switch (section)
     {
-    case ColumnId: return tr("id");
-    case ColumnTitle: return tr("title");
-    case ColumnAuthor: return tr("author");
-    case ColumnBpm: return tr("bpm");
-    case ColumnLoopLength: return tr("loopLength");
-    case ColumnOrderBy: return tr("orderBy");
-    case ColumnPremium: return tr("premium");
-    case ColumnTags: return tr("tags");
-    case ColumnDELETED: return tr("DELETED");
+    case ColumnId:
+        return tr("id");
+    case ColumnTitle:
+        return tr("title");
+    case ColumnAuthor:
+        return tr("author");
+    case ColumnBpm:
+        return tr("bpm");
+    case ColumnLoopLength:
+        return tr("loopLength");
+    case ColumnOrderBy:
+        return tr("orderBy");
+    case ColumnPremium:
+        return tr("premium");
+    case ColumnTags:
+        return tr("tags");
+    case ColumnDELETED:
+        return tr("DELETED");
     }
 
     Q_UNREACHABLE();

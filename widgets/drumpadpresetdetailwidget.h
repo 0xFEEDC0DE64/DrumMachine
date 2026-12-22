@@ -8,8 +8,15 @@
 
 class QNetworkAccessManager;
 
-namespace Ui { class DrumPadPresetDetailWidget; }
-namespace drumpad_presets { struct Preset; }
+namespace Ui
+{
+class DrumPadPresetDetailWidget;
+}
+
+namespace drumpad_presets
+{
+struct Preset;
+}
 
 class DrumPadPresetDetailWidget : public QScrollArea
 {

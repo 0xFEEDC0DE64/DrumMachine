@@ -8,13 +8,20 @@
 #include "audiopeaklevels.h"
 #include "graphrenderer.h"
 
-namespace Ui { class LoopStationSampleWidget; }
+namespace Ui
+{
+class LoopStationSampleWidget;
+}
 class QNetworkAccessManager;
 class QNetworkReply;
 class QAudioBuffer;
 class AudioDecoder;
 class DrumMachineSettings;
-namespace midi { struct MidiMessage; }
+
+namespace midi
+{
+struct MidiMessage;
+}
 struct frame_t;
 
 class LoopStationSampleWidget : public QFrame
@@ -25,10 +32,21 @@ public:
     explicit LoopStationSampleWidget(QWidget *parent = nullptr);
     ~LoopStationSampleWidget() override;
 
-    quint8 padNr() const { return m_padNr; }
-    void setPadNr(quint8 padNr) { m_padNr = padNr; }
+    quint8 padNr() const
+    {
+        return m_padNr;
+    }
 
-    quint8 category() const { return m_category; }
+    void setPadNr(quint8 padNr)
+    {
+        m_padNr = padNr;
+    }
+
+    quint8 category() const
+    {
+        return m_category;
+    }
+
     void setCategory(quint8 category);
 
     void loadSettings(DrumMachineSettings &settings);

@@ -14,7 +14,10 @@
 #include "audiopeaklevels.h"
 #include "graphrenderer.h"
 
-namespace Ui { class TrackDeck; }
+namespace Ui
+{
+class TrackDeck;
+}
 class AudioDecoder;
 class QAudioBuffer;
 struct frame_t;

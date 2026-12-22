@@ -5,8 +5,10 @@
 class QJsonObject;
 class QJsonValue;
 
-namespace json_converters {
-namespace drumpad {
+namespace json_converters
+{
+namespace drumpad
+{
 
 drumpad_presets::PresetsConfig parsePresetsConfig(const QJsonObject &jsonObj);
 std::vector<drumpad_presets::Category> parseCategoryVector(const QJsonValue &jsonValue);

@@ -12,31 +12,35 @@ DrumPadPresetDetailWidget::DrumPadPresetDetailWidget(QWidget *parent) :
 
     m_ui->listViewTags->setModel(&m_tagsModel);
     // Keep metadata compact; additional tags remain accessible by scrolling.
-    m_ui->listViewTags->setFixedHeight(4*(m_ui->listViewTags->fontMetrics().height()+4)
-                                      +2*m_ui->listViewTags->frameWidth());
+    m_ui->listViewTags->setFixedHeight(4 * (m_ui->listViewTags->fontMetrics().height() + 4) + 2 * m_ui->listViewTags->frameWidth());
 }
 
 DrumPadPresetDetailWidget::~DrumPadPresetDetailWidget() = default;
 
 void DrumPadPresetDetailWidget::setPreset(const drumpad_presets::Preset &preset)
 {
-    constexpr const auto applyField = [](QWidget *edit, const auto &field){
+    constexpr const auto applyField = [](QWidget *edit, const auto &field)
+    {
         edit->setEnabled(field.has_value());
         edit->setVisible(field.has_value());
     };
-    constexpr const auto applyLineEdit = [applyField](QLineEdit *edit, const auto &field){
+    constexpr const auto applyLineEdit = [applyField](QLineEdit *edit, const auto &field)
+    {
         applyField(edit, field);
         edit->setText(field ? *field : QString{});
     };
-    constexpr const auto applySpinBox = [applyField](QSpinBox *edit, const auto &field){
+    constexpr const auto applySpinBox = [applyField](QSpinBox *edit, const auto &field)
+    {
         applyField(edit, field);
         edit->setValue(field ? *field : -1);
     };
-    constexpr const auto applyCheckBox = [applyField](QCheckBox *edit, const auto &field){
+    constexpr const auto applyCheckBox = [applyField](QCheckBox *edit, const auto &field)
+    {
         applyField(edit, field);
         edit->setChecked(field ? *field : false);
     };
-    constexpr const auto applyDateTimeEdit = [applyField](QDateTimeEdit *edit, const auto &field){
+    constexpr const auto applyDateTimeEdit = [applyField](QDateTimeEdit *edit, const auto &field)
+    {
         applyField(edit, field);
         edit->setDateTime(field ? *field : QDateTime{});
     };

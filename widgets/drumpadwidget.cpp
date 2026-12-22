@@ -21,7 +21,8 @@ DrumPadWidget::DrumPadWidget(QWidget *parent) :
 {
     m_ui->setupUi(this);
     m_ui->sequencerWidget->bindSamples(*m_ui->samplesWidget);
-    if (auto *splitter = qobject_cast<QSplitter *>(m_ui->samplesWidget->parentWidget())) {
+    if (auto *splitter = qobject_cast<QSplitter *>(m_ui->samplesWidget->parentWidget()))
+    {
         splitter->setStretchFactor(0, 1);
         splitter->setStretchFactor(1, 0);
         splitter->setSizes({500, m_ui->samplesWidget->minimumSizeHint().height()});
@@ -54,13 +55,14 @@ DrumPadWidget::~DrumPadWidget() = default;
 
 void DrumPadWidget::writeSamples(frame_t *begin, frame_t *end)
 {
-    auto &sequence=m_ui->sequencerWidget->playback();
+    auto &sequence = m_ui->sequencerWidget->playback();
     sequence.beginBlock();
-    while (begin!=end) {
-        const auto slice=sequence.nextSlice(int(end-begin));
-        m_ui->samplesWidget->sequenceActions(slice.stops,slice.triggers);
-        m_ui->samplesWidget->writeSamples(begin,begin+slice.frames);
-        begin+=slice.frames;
+    while (begin != end)
+    {
+        const auto slice = sequence.nextSlice(int(end - begin));
+        m_ui->samplesWidget->sequenceActions(slice.stops, slice.triggers);
+        m_ui->samplesWidget->writeSamples(begin, begin + slice.frames);
+        begin += slice.frames;
     }
 }
 
@@ -95,20 +97,18 @@ void DrumPadWidget::unsendColors()
 {
     const quint8 color = m_settings ? m_settings->colorOff() : quint8{0};
 
-    emit sendMidi(midi::MidiMessage {
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonUp->learnSetting().channel,
         .cmd = m_ui->pushButtonUp->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonUp->learnSetting().note,
-        .velocity = color
-    });
-    emit sendMidi(midi::MidiMessage {
+        .velocity = color});
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonDown->learnSetting().channel,
         .cmd = m_ui->pushButtonDown->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonDown->learnSetting().note,
-        .velocity = color
-    });
+        .velocity = color});
 
     m_ui->sequencerWidget->unsendColors();
     m_ui->samplesWidget->unsendColors();
@@ -116,20 +116,18 @@ void DrumPadWidget::unsendColors()
 
 void DrumPadWidget::sendColors()
 {
-    emit sendMidi(midi::MidiMessage {
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonUp->learnSetting().channel,
         .cmd = m_ui->pushButtonUp->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonUp->learnSetting().note,
-        .velocity = m_settings ? m_settings->drumpadColorPrevPreset() : quint8{127}
-    });
-    emit sendMidi(midi::MidiMessage {
+        .velocity = m_settings ? m_settings->drumpadColorPrevPreset() : quint8{127}});
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonDown->learnSetting().channel,
         .cmd = m_ui->pushButtonDown->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonDown->learnSetting().note,
-        .velocity = m_settings ? m_settings->drumpadColorNextPreset() : quint8{127}
-    });
+        .velocity = m_settings ? m_settings->drumpadColorNextPreset() : quint8{127}});
 
     m_ui->sequencerWidget->sendColors();
     m_ui->samplesWidget->sendColors();
@@ -232,7 +230,7 @@ void DrumPadWidget::requestFinished()
         }
         else
         {
-noLastId:
+        noLastId:
             selectFirstPreset();
         }
     }
@@ -291,7 +289,7 @@ void DrumPadWidget::selectIndex(const QModelIndex &index)
     }
 
     m_ui->presetsView->scrollTo(index);
-//    m_ui->presetsView->selectionModel()->select(index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    //    m_ui->presetsView->selectionModel()->select(index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
     m_ui->presetsView->selectionModel()->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
     currentRowChanged(index);
 }

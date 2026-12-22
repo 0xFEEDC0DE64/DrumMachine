@@ -37,10 +37,10 @@ private slots:
     void sourceColumnsAboutToBeRemoved(const QModelIndex &parent, int first, int last);
     void sourceColumnsRemoved(const QModelIndex &parent, int first, int last);
 
-    void sourceRowsAboutToBeMoved( const QModelIndex &sourceParent, int sourceStart, int sourceEnd, const QModelIndex &destinationParent, int destinationRow);
+    void sourceRowsAboutToBeMoved(const QModelIndex &sourceParent, int sourceStart, int sourceEnd, const QModelIndex &destinationParent, int destinationRow);
     void sourceRowsMoved(const QModelIndex &parent, int start, int end, const QModelIndex &destination, int row);
 
-    void sourceColumnsAboutToBeMoved( const QModelIndex &sourceParent, int sourceStart, int sourceEnd, const QModelIndex &destinationParent, int destinationColumn);
+    void sourceColumnsAboutToBeMoved(const QModelIndex &sourceParent, int sourceStart, int sourceEnd, const QModelIndex &destinationParent, int destinationColumn);
     void sourceColumnsMoved(const QModelIndex &parent, int start, int end, const QModelIndex &destination, int column);
 
 private:

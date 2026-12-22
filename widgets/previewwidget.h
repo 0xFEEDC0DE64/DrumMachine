@@ -12,10 +12,26 @@ class PreviewWidget : public QWidget
 public:
     explicit PreviewWidget(QWidget *parent = nullptr);
 
-    void setWaveform(GraphRenderer::WaveformPtr waveform) { m_waveform = std::move(waveform); m_graphCache = {}; update(); }
+    void setWaveform(GraphRenderer::WaveformPtr waveform)
+    {
+        m_waveform = std::move(waveform);
+        m_graphCache = {};
+        update();
+    }
 
-    double position() const { return m_position; }
-    void setPosition(double position) { if (m_position != position) { m_position = position; update(); } }
+    double position() const
+    {
+        return m_position;
+    }
+
+    void setPosition(double position)
+    {
+        if (m_position != position)
+        {
+            m_position = position;
+            update();
+        }
+    }
 
 signals:
     void positionSelected(double sample);

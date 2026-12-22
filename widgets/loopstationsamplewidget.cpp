@@ -21,17 +21,21 @@ LoopStationSampleWidget::LoopStationSampleWidget(QWidget *parent) :
     m_player{this}
 {
     m_ui->setupUi(this);
-    auto *meter = new PeakMeter(m_levels, this, PeakMeter::Style::Compact);
+    auto *meter = new PeakMeter{m_levels, this, PeakMeter::Style::Compact};
     meter->setToolTip(tr("This sample’s output peaks before bank/master effects and volume.\nRed indicates peaks above ±1.0; clears after 2 seconds without clipping, or on click."));
     m_ui->verticalLayout->addWidget(meter);
     connect(&m_player, &AudioPlayer::bufferChanged, meter, &PeakMeter::reset);
 
     connect(&m_player, &AudioPlayer::playingChanged, this, &LoopStationSampleWidget::updateStatus);
-    connect(&m_player, &AudioPlayer::positionChanged, this, [this](double) { update(); });
+    connect(&m_player, &AudioPlayer::positionChanged, this, [this](double)
+            {
+                update();
+            });
 
-    connect(m_ui->pushButtonPlay, &QAbstractButton::toggled, this, [this](bool toggled){
-        emit loopEnabledChanged(toggled, m_category);
-    });
+    connect(m_ui->pushButtonPlay, &QAbstractButton::toggled, this, [this](bool toggled)
+            {
+                emit loopEnabledChanged(toggled, m_category);
+            });
 
     connect(&m_player, &AudioPlayer::playingChanged, this, &LoopStationSampleWidget::playingChanged);
 
@@ -56,13 +60,14 @@ void LoopStationSampleWidget::loadSettings(DrumMachineSettings &settings)
 
     m_ui->pushButtonPlay->setLearnSetting(m_settings->loopstationSample(m_padNr));
 
-    connect(m_ui->pushButtonPlay, &MidiButton::learnSettingChanged, this, [this](const MidiLearnSetting &learnSetting){
-        Q_ASSERT(m_settings);
-        if (m_settings)
-            m_settings->setLoopstationSample(m_padNr, learnSetting);
-        else
-            qWarning() << "no settings available";
-    });
+    connect(m_ui->pushButtonPlay, &MidiButton::learnSettingChanged, this, [this](const MidiLearnSetting &learnSetting)
+            {
+                Q_ASSERT(m_settings);
+                if (m_settings)
+                    m_settings->setLoopstationSample(m_padNr, learnSetting);
+                else
+                    qWarning() << "no settings available";
+            });
 }
 
 void LoopStationSampleWidget::setSample(const QString &presetId, const QString &filename, const QString &type)
@@ -89,13 +94,16 @@ void LoopStationSampleWidget::injectNetworkAccessManager(QNetworkAccessManager &
 
 void LoopStationSampleWidget::injectDecodingThread(QThread &thread)
 {
-    QMetaObject::invokeMethod(QAbstractEventDispatcher::instance(&thread), [this](){
-        m_decoder = std::make_unique<AudioDecoder>();
-        connect(this, &LoopStationSampleWidget::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingData);
-        connect(m_decoder.get(), &AudioDecoder::dataDecoded, this, &LoopStationSampleWidget::decodingFinished);
-        connect(this, &LoopStationSampleWidget::cancelDecoding, m_decoder.get(), &AudioDecoder::cancel);
-    }, Qt::BlockingQueuedConnection);
-    if (m_reply && m_reply->isFinished()) requestFinished();
+    QMetaObject::invokeMethod(QAbstractEventDispatcher::instance(&thread), [this]()
+                              {
+                                  m_decoder = std::make_unique<AudioDecoder>();
+                                  connect(this, &LoopStationSampleWidget::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingData);
+                                  connect(m_decoder.get(), &AudioDecoder::dataDecoded, this, &LoopStationSampleWidget::decodingFinished);
+                                  connect(this, &LoopStationSampleWidget::cancelDecoding, m_decoder.get(), &AudioDecoder::cancel);
+                              },
+                              Qt::BlockingQueuedConnection);
+    if (m_reply && m_reply->isFinished())
+        requestFinished();
 }
 
 void LoopStationSampleWidget::writeSamples(frame_t *begin, frame_t *end)
@@ -109,11 +117,11 @@ void LoopStationSampleWidget::paintEvent(QPaintEvent *event)
     if (!m_waveform || m_waveform->frameCount() == 0)
         return;
 
-    QPainter painter(this);
+    QPainter painter{this};
     const double progress = m_player.playing()
-            ? m_player.position() / m_waveform->frameCount() : 0.;
-    GraphRenderer::renderProgressBackground(painter, rect().adjusted(frameWidth(), frameWidth(),
-                                            -frameWidth(), -frameWidth()), *m_waveform,
+                                ? m_player.position() / m_waveform->frameCount()
+                                : 0.;
+    GraphRenderer::renderProgressBackground(painter, rect().adjusted(frameWidth(), frameWidth(), -frameWidth(), -frameWidth()), *m_waveform,
                                             progress, palette().color(QPalette::WindowText));
 }
 
@@ -128,13 +136,12 @@ void LoopStationSampleWidget::unsendColor()
 
     const quint8 color = m_settings ? m_settings->colorOff() : quint8{0};
 
-    emit sendMidi(midi::MidiMessage {
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonPlay->learnSetting().channel,
         .cmd = m_ui->pushButtonPlay->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonPlay->learnSetting().note,
-        .velocity = color
-    });
+        .velocity = color});
 
     m_lastMidiColor = color;
 }
@@ -154,9 +161,7 @@ void LoopStationSampleWidget::sendColor(bool force)
             if (m_player.playing() != m_ui->pushButtonPlay->isChecked())
                 qDebug() << this;
 
-            const auto bright = m_player.playing() != m_ui->pushButtonPlay->isChecked() ?
-                        m_blink :
-                        m_player.playing();
+            const auto bright = m_player.playing() != m_ui->pushButtonPlay->isChecked() ? m_blink : m_player.playing();
 
             if (m_category == 0)
                 newColor = bright ? 44 : 47; // darkblue
@@ -167,7 +172,7 @@ void LoopStationSampleWidget::sendColor(bool force)
             else if (m_category == 3)
                 newColor = bright ? 36 : 39; // lightblue
             else if (m_category == 4)
-                newColor = bright ? 8  : 11; // orange
+                newColor = bright ? 8 : 11; // orange
             else if (m_category == 5)
                 newColor = bright ? 52 : 55; // pink
             else
@@ -181,13 +186,12 @@ void LoopStationSampleWidget::sendColor(bool force)
 
     if (force || newColor != m_lastMidiColor)
     {
-        emit sendMidi(midi::MidiMessage {
+        emit sendMidi(midi::MidiMessage{
             .channel = m_ui->pushButtonPlay->learnSetting().channel,
             .cmd = m_ui->pushButtonPlay->learnSetting().cmd,
             .flag = true,
             .note = m_ui->pushButtonPlay->learnSetting().note,
-            .velocity = newColor
-        });
+            .velocity = newColor});
         m_lastMidiColor = newColor;
     }
 }
@@ -244,12 +248,13 @@ void LoopStationSampleWidget::updateStatus()
         const auto bright = m_player.playing() ? 255 : 155;
         const auto dark = m_player.playing() ?
 #if !defined(Q_OS_WIN)
-        80 : 0
+                                             80
+                                             : 0
 #else
-        180 : 80
+                                             180
+                                             : 80
 #endif
-;
-
+            ;
 
         if (m_category == 0)
             newColor = QColor{dark, dark, bright}; // darkblue
@@ -303,8 +308,10 @@ void LoopStationSampleWidget::updateStatus()
 
 void LoopStationSampleWidget::requestFinished()
 {
-    if (!m_reply || (sender() && sender() != m_reply.get())) return;
-    if (m_decoder && m_reply->error() == QNetworkReply::NoError) {
+    if (!m_reply || (sender() && sender() != m_reply.get()))
+        return;
+    if (m_decoder && m_reply->error() == QNetworkReply::NoError)
+    {
         const auto data = m_reply->readAll();
         m_reply->disconnect(this);
         m_reply.reset();
@@ -316,7 +323,8 @@ void LoopStationSampleWidget::requestFinished()
 
 void LoopStationSampleWidget::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, quint64 requestId)
 {
-    if (requestId != m_requestId) return;
+    if (requestId != m_requestId)
+        return;
     m_decoding = false;
     m_player.setBuffer(buffer);
     m_waveform = std::move(waveform);
@@ -327,7 +335,8 @@ void LoopStationSampleWidget::startRequest()
 {
     ++m_requestId;
     m_decoding = false;
-    if (m_reply) {
+    if (m_reply)
+    {
         m_reply->disconnect(this);
         m_reply->abort();
         m_reply.reset();
@@ -339,7 +348,10 @@ void LoopStationSampleWidget::startRequest()
         request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
         request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, true);
         m_reply = std::shared_ptr<QNetworkReply>{m_networkAccessManager->get(request),
-            [](QNetworkReply *reply) { reply->deleteLater(); }};
+                                                 [](QNetworkReply *reply)
+                                                 {
+                                                     reply->deleteLater();
+                                                 }};
         connect(m_reply.get(), &QNetworkReply::finished, this, &LoopStationSampleWidget::requestFinished);
     }
 

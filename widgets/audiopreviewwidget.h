@@ -17,16 +17,23 @@ class AudioPreviewWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit AudioPreviewWidget(QWidget *parent=nullptr);
+    explicit AudioPreviewWidget(QWidget *parent = nullptr);
     ~AudioPreviewWidget() override;
     void injectNetworkAccessManager(QNetworkAccessManager &manager);
-    void setSource(const QUrl &url, const QString &name={});
-    QUrl source() const { return m_source; }
+    void setSource(const QUrl &url, const QString &name = {});
+
+    QUrl source() const
+    {
+        return m_source;
+    }
+
 public slots:
     void playPause();
     void stop();
+
 protected:
     void hideEvent(QHideEvent *event) override;
+
 private:
     void ensurePlayer();
     void startDownload();

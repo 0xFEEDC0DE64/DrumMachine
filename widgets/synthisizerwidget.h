@@ -5,9 +5,16 @@
 
 #include "synthisizer.h"
 
-namespace Ui { class SynthisizerWidget; }
+namespace Ui
+{
+class SynthisizerWidget;
+}
 class DrumMachineSettings;
-namespace midi { struct MidiMessage; }
+
+namespace midi
+{
+struct MidiMessage;
+}
 struct frame_t;
 
 class SynthisizerWidget : public QWidget

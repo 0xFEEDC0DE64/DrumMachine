@@ -8,8 +8,15 @@
 
 class QNetworkAccessManager;
 
-namespace Ui { class LoopStationPresetDetailWidget; }
-namespace loopstation_presets { struct Preset; }
+namespace Ui
+{
+class LoopStationPresetDetailWidget;
+}
+
+namespace loopstation_presets
+{
+struct Preset;
+}
 
 class LoopStationPresetDetailWidget : public QScrollArea
 {

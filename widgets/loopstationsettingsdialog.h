@@ -4,7 +4,10 @@
 
 #include <memory>
 
-namespace Ui { class LoopStationSettingsDialog; }
+namespace Ui
+{
+class LoopStationSettingsDialog;
+}
 class DrumMachineSettings;
 class QAbstractButton;
 

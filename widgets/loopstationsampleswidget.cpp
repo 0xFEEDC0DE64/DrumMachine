@@ -17,38 +17,48 @@ LoopStationSamplesWidget::LoopStationSamplesWidget(QWidget *parent) :
 {
     m_ui->setupUi(this);
     m_ui->horizontalSlider->setEnabled(false); // Beat display, not an input control.
-    auto *exclusive = new QCheckBox(tr("Exclusive per side"), this);
+    auto *exclusive = new QCheckBox{tr("Exclusive per side"), this};
     exclusive->setObjectName("exclusivePerSide");
     exclusive->setToolTip(tr("Allow one loop per category on each side, instead of one across both sides"));
     m_ui->horizontalLayout->addWidget(exclusive);
-    connect(exclusive, &QCheckBox::toggled, this, [this](bool enabled) {
-        m_exclusivePerSide = enabled;
-        if (m_settings) m_settings->setValue("loopstation/exclusivePerSide", enabled);
-        // Reconcile active selections when returning to cross-bank exclusivity.
-        if (!enabled) {
-            bool selected[6]{};
-            for (LoopStationSampleWidget &pad : getWidgets()) {
-                if (!pad.loopEnabled()) continue;
-                if (selected[pad.category()]) pad.setLoopEnabled(false);
-                else selected[pad.category()] = true;
-            }
-        }
-    });
-    for (int bank=0; bank<2; ++bank) {
-        auto *group = new BankMixerWidget(bank==0 ? tr("Left bank") : tr("Right bank"),
-                                          m_bankEffects[bank], m_bankLevels[bank], this);
-        group->setObjectName(bank==0 ? "leftMixer" : "rightMixer");
-        m_ui->gridLayout->addWidget(group, 1, bank==0 ? 1 : 6, 1, 4);
+    connect(exclusive, &QCheckBox::toggled, this, [this](bool enabled)
+            {
+                m_exclusivePerSide = enabled;
+                if (m_settings)
+                    m_settings->setValue("loopstation/exclusivePerSide", enabled);
+                // Reconcile active selections when returning to cross-bank exclusivity.
+                if (!enabled)
+                {
+                    bool selected[6]{};
+                    for (LoopStationSampleWidget &pad : getWidgets())
+                    {
+                        if (!pad.loopEnabled())
+                            continue;
+                        if (selected[pad.category()])
+                            pad.setLoopEnabled(false);
+                        else
+                            selected[pad.category()] = true;
+                    }
+                }
+            });
+    for (int bank = 0; bank < 2; ++bank)
+    {
+        auto *group = new BankMixerWidget{bank == 0 ? tr("Left bank") : tr("Right bank"),
+                                          m_bankEffects[bank], m_bankLevels[bank], this};
+        group->setObjectName(bank == 0 ? "leftMixer" : "rightMixer");
+        m_ui->gridLayout->addWidget(group, 1, bank == 0 ? 1 : 6, 1, 4);
     }
     // Use actual screen positions; preset numbering runs in two-row groups.
-    std::vector<std::pair<int, QWidget*>> order;
-    for (LoopStationSampleWidget &pad : getWidgets()) {
+    std::vector<std::pair<int, QWidget *>> order;
+    for (LoopStationSampleWidget &pad : getWidgets())
+    {
         int row, column, rowSpan, columnSpan;
         m_ui->gridLayout->getItemPosition(m_ui->gridLayout->indexOf(&pad), &row, &column, &rowSpan, &columnSpan);
-        order.emplace_back(row*100+column, pad.findChild<QWidget*>("pushButtonPlay"));
+        order.emplace_back(row * 100 + column, pad.findChild<QWidget *>("pushButtonPlay"));
     }
     std::sort(order.begin(), order.end());
-    for (size_t i=1; i<order.size(); ++i) QWidget::setTabOrder(order[i-1].second, order[i].second);
+    for (size_t i = 1; i < order.size(); ++i)
+        QWidget::setTabOrder(order[i - 1].second, order[i].second);
 
     connect(m_ui->pushButtonSettings, &QAbstractButton::pressed, this, &LoopStationSamplesWidget::showSettings);
 
@@ -70,7 +80,8 @@ LoopStationSamplesWidget::LoopStationSamplesWidget(QWidget *parent) :
         connect(&widget, &LoopStationSampleWidget::playingChanged, this, &LoopStationSamplesWidget::playingChanged);
     }
 
-    constexpr const auto setCategories = [](auto category, auto *widget0, auto *widget1, auto *widget2, auto *widget3, auto *widget4, auto *widget5, auto *widget6, auto *widget7){
+    constexpr const auto setCategories = [](auto category, auto *widget0, auto *widget1, auto *widget2, auto *widget3, auto *widget4, auto *widget5, auto *widget6, auto *widget7)
+    {
         widget0->setCategory(category);
         widget1->setCategory(category);
         widget2->setCategory(category);
@@ -80,18 +91,18 @@ LoopStationSamplesWidget::LoopStationSamplesWidget(QWidget *parent) :
         widget6->setCategory(category);
         widget7->setCategory(category);
     };
-    setCategories(0, m_ui->sampleWidget0,  m_ui->sampleWidget1,  m_ui->sampleWidget2,  m_ui->sampleWidget3,
-                     m_ui->sampleWidget24, m_ui->sampleWidget25, m_ui->sampleWidget26, m_ui->sampleWidget27);
-    setCategories(1, m_ui->sampleWidget4,  m_ui->sampleWidget5,  m_ui->sampleWidget6,  m_ui->sampleWidget7,
-                     m_ui->sampleWidget28, m_ui->sampleWidget29, m_ui->sampleWidget30, m_ui->sampleWidget31);
-    setCategories(2, m_ui->sampleWidget8,  m_ui->sampleWidget9,  m_ui->sampleWidget10, m_ui->sampleWidget11,
-                     m_ui->sampleWidget32, m_ui->sampleWidget33, m_ui->sampleWidget34, m_ui->sampleWidget35);
+    setCategories(0, m_ui->sampleWidget0, m_ui->sampleWidget1, m_ui->sampleWidget2, m_ui->sampleWidget3,
+                  m_ui->sampleWidget24, m_ui->sampleWidget25, m_ui->sampleWidget26, m_ui->sampleWidget27);
+    setCategories(1, m_ui->sampleWidget4, m_ui->sampleWidget5, m_ui->sampleWidget6, m_ui->sampleWidget7,
+                  m_ui->sampleWidget28, m_ui->sampleWidget29, m_ui->sampleWidget30, m_ui->sampleWidget31);
+    setCategories(2, m_ui->sampleWidget8, m_ui->sampleWidget9, m_ui->sampleWidget10, m_ui->sampleWidget11,
+                  m_ui->sampleWidget32, m_ui->sampleWidget33, m_ui->sampleWidget34, m_ui->sampleWidget35);
     setCategories(3, m_ui->sampleWidget12, m_ui->sampleWidget13, m_ui->sampleWidget14, m_ui->sampleWidget15,
-                     m_ui->sampleWidget36, m_ui->sampleWidget37, m_ui->sampleWidget38, m_ui->sampleWidget39);
+                  m_ui->sampleWidget36, m_ui->sampleWidget37, m_ui->sampleWidget38, m_ui->sampleWidget39);
     setCategories(4, m_ui->sampleWidget16, m_ui->sampleWidget17, m_ui->sampleWidget18, m_ui->sampleWidget19,
-                     m_ui->sampleWidget40, m_ui->sampleWidget41, m_ui->sampleWidget42, m_ui->sampleWidget43);
+                  m_ui->sampleWidget40, m_ui->sampleWidget41, m_ui->sampleWidget42, m_ui->sampleWidget43);
     setCategories(5, m_ui->sampleWidget20, m_ui->sampleWidget21, m_ui->sampleWidget22, m_ui->sampleWidget23,
-                     m_ui->sampleWidget44, m_ui->sampleWidget45, m_ui->sampleWidget46, m_ui->sampleWidget47);
+                  m_ui->sampleWidget44, m_ui->sampleWidget45, m_ui->sampleWidget46, m_ui->sampleWidget47);
 }
 
 LoopStationSamplesWidget::~LoopStationSamplesWidget() = default;
@@ -99,7 +110,7 @@ LoopStationSamplesWidget::~LoopStationSamplesWidget() = default;
 void LoopStationSamplesWidget::loadSettings(DrumMachineSettings &settings)
 {
     m_settings = &settings;
-    findChild<QCheckBox*>("exclusivePerSide")->setChecked(settings.value("loopstation/exclusivePerSide", false).toBool());
+    findChild<QCheckBox *>("exclusivePerSide")->setChecked(settings.value("loopstation/exclusivePerSide", false).toBool());
 
     m_ui->pushButtonPlayPause->setLearnSetting(settings.loopstationPlayPause());
     m_ui->pushButtonStop->setLearnSetting(settings.loopstationStop());
@@ -146,16 +157,19 @@ void LoopStationSamplesWidget::midiReceived(const midi::MidiMessage &message)
 void LoopStationSamplesWidget::writeSamples(frame_t *begin, frame_t *end)
 {
     const auto widgets = getWidgets();
-    while (begin != end) {
-        const auto count = std::min<std::ptrdiff_t>(256, end-begin);
-        for (int bank=0; bank<2; ++bank) {
-            std::array<frame_t,256> buffer{};
-            for (int i=bank*24; i<(bank+1)*24; ++i)
-                widgets[i].get().writeSamples(buffer.data(), buffer.data()+count);
-            m_bankEffects[bank].process(buffer.data(), buffer.data()+count);
-            m_bankLevels[bank].measure(buffer.data(), buffer.data()+count);
-            for (int i=0; i<count; ++i)
-                for (int c=0; c<2; ++c) begin[i][c] += buffer[i][c];
+    while (begin != end)
+    {
+        const auto count = std::min<std::ptrdiff_t>(256, end - begin);
+        for (int bank = 0; bank < 2; ++bank)
+        {
+            std::array<frame_t, 256> buffer{};
+            for (int i = bank * 24; i < (bank + 1) * 24; ++i)
+                widgets[i].get().writeSamples(buffer.data(), buffer.data() + count);
+            m_bankEffects[bank].process(buffer.data(), buffer.data() + count);
+            m_bankLevels[bank].measure(buffer.data(), buffer.data() + count);
+            for (int i = 0; i < count; ++i)
+                for (int c = 0; c < 2; ++c)
+                    begin[i][c] += buffer[i][c];
         }
         begin += count;
     }
@@ -174,23 +188,21 @@ void LoopStationSamplesWidget::injectDecodingThread(QThread &thread)
 }
 
 void LoopStationSamplesWidget::unsendColors()
-{    
+{
     const quint8 color = m_settings ? m_settings->colorOff() : quint8{0};
 
-    emit sendMidi(midi::MidiMessage {
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonPlayPause->learnSetting().channel,
         .cmd = m_ui->pushButtonPlayPause->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonPlayPause->learnSetting().note,
-        .velocity = color
-    });
-    emit sendMidi(midi::MidiMessage {
+        .velocity = color});
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonStop->learnSetting().channel,
         .cmd = m_ui->pushButtonStop->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonStop->learnSetting().note,
-        .velocity = color
-    });
+        .velocity = color});
 
     for (LoopStationSampleWidget &widget : getWidgets())
         widget.unsendColor();
@@ -198,20 +210,18 @@ void LoopStationSamplesWidget::unsendColors()
 
 void LoopStationSamplesWidget::sendColors()
 {
-    emit sendMidi(midi::MidiMessage {
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonPlayPause->learnSetting().channel,
         .cmd = m_ui->pushButtonPlayPause->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonPlayPause->learnSetting().note,
-        .velocity = m_settings ? m_settings->loopstationColorPlayPause() : quint8{3}
-    });
-    emit sendMidi(midi::MidiMessage {
+        .velocity = m_settings ? m_settings->loopstationColorPlayPause() : quint8{3}});
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonStop->learnSetting().channel,
         .cmd = m_ui->pushButtonStop->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonStop->learnSetting().note,
-        .velocity = m_settings ? m_settings->loopstationColorStop() : quint8{60}
-    });
+        .velocity = m_settings ? m_settings->loopstationColorStop() : quint8{60}});
 
     for (LoopStationSampleWidget &widget : getWidgets())
         widget.sendColor(true);
@@ -266,8 +276,8 @@ void LoopStationSamplesWidget::loopEnabledChanged(bool loopEnabled, quint8 categ
         {
             if (widget.category() != category)
                 continue;
-            const auto *source = qobject_cast<LoopStationSampleWidget*>(sender());
-            if (m_exclusivePerSide && source && widget.padNr()/24 != source->padNr()/24)
+            const auto *source = qobject_cast<LoopStationSampleWidget *>(sender());
+            if (m_exclusivePerSide && source && widget.padNr() / 24 != source->padNr() / 24)
                 continue;
             if (&widget == sender())
                 continue;
@@ -323,14 +333,14 @@ void LoopStationSamplesWidget::playingChanged(bool playing)
 {
     if (playing)
     {
-
     }
     else
     {
         const auto widgets = getWidgets();
-        if (m_timer.isActive() && std::none_of(std::begin(widgets), std::end(widgets), [](const LoopStationSampleWidget &widget){
-                                      return widget.playing() || widget.loopEnabled();
-                                  }))
+        if (m_timer.isActive() && std::none_of(std::begin(widgets), std::end(widgets), [](const LoopStationSampleWidget &widget)
+                                               {
+                                                   return widget.playing() || widget.loopEnabled();
+                                               }))
         {
             m_timer.stop();
             m_ui->pushButtonPlayPause->setText(tr("▶"));

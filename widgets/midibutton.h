@@ -4,7 +4,10 @@
 
 #include "midilearnsetting.h"
 
-namespace midi { struct MidiMessage; }
+namespace midi
+{
+struct MidiMessage;
+}
 class QAction;
 
 class MidiButton : public QPushButton
@@ -15,9 +18,13 @@ class MidiButton : public QPushButton
 public:
     explicit MidiButton(QWidget *parent = nullptr);
     explicit MidiButton(const QString &text, QWidget *parent = nullptr);
-    MidiButton(const QIcon& icon, const QString &text, QWidget *parent = nullptr);
+    MidiButton(const QIcon &icon, const QString &text, QWidget *parent = nullptr);
 
-    MidiLearnSetting learnSetting() const { return m_learnSetting; }
+    MidiLearnSetting learnSetting() const
+    {
+        return m_learnSetting;
+    }
+
     void setLearnSetting(const MidiLearnSetting &learnSetting);
 
 signals:

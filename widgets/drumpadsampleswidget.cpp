@@ -18,11 +18,12 @@ DrumPadSamplesWidget::DrumPadSamplesWidget(QWidget *parent) :
     m_ui{std::make_unique<Ui::DrumPadSamplesWidget>()}
 {
     m_ui->setupUi(this);
-    for (int bank=0; bank<2; ++bank) {
-        auto *group = new BankMixerWidget(bank==0 ? tr("Left bank") : tr("Right bank"),
-                                          m_bankEffects[bank], m_bankLevels[bank], this, Qt::Vertical);
-        group->setObjectName(bank==0 ? "leftMixer" : "rightMixer");
-        m_ui->gridLayout->addWidget(group, 0, bank==0 ? 0 : 8, 4, 1);
+    for (int bank = 0; bank < 2; ++bank)
+    {
+        auto *group = new BankMixerWidget{bank == 0 ? tr("Left bank") : tr("Right bank"),
+                                          m_bankEffects[bank], m_bankLevels[bank], this, Qt::Vertical};
+        group->setObjectName(bank == 0 ? "leftMixer" : "rightMixer");
+        m_ui->gridLayout->addWidget(group, 0, bank == 0 ? 0 : 8, 4, 1);
     }
 
     connect(m_ui->pushButtonSettings, &QAbstractButton::pressed, this, &DrumPadSamplesWidget::showSettings);
@@ -73,16 +74,19 @@ void DrumPadSamplesWidget::midiReceived(const midi::MidiMessage &message)
 void DrumPadSamplesWidget::writeSamples(frame_t *begin, frame_t *end)
 {
     const auto widgets = getWidgets();
-    while (begin != end) {
-        const auto count = std::min<std::ptrdiff_t>(256, end-begin);
-        for (int bank=0; bank<2; ++bank) {
-            std::array<frame_t,256> buffer{};
-            for (int i=bank*12; i<(bank+1)*12; ++i)
-                widgets[i].get().writeSamples(buffer.data(), buffer.data()+count);
-            m_bankEffects[bank].process(buffer.data(), buffer.data()+count);
-            m_bankLevels[bank].measure(buffer.data(), buffer.data()+count);
-            for (int i=0; i<count; ++i)
-                for (int c=0; c<2; ++c) begin[i][c] += buffer[i][c];
+    while (begin != end)
+    {
+        const auto count = std::min<std::ptrdiff_t>(256, end - begin);
+        for (int bank = 0; bank < 2; ++bank)
+        {
+            std::array<frame_t, 256> buffer{};
+            for (int i = bank * 12; i < (bank + 1) * 12; ++i)
+                widgets[i].get().writeSamples(buffer.data(), buffer.data() + count);
+            m_bankEffects[bank].process(buffer.data(), buffer.data() + count);
+            m_bankLevels[bank].measure(buffer.data(), buffer.data() + count);
+            for (int i = 0; i < count; ++i)
+                for (int c = 0; c < 2; ++c)
+                    begin[i][c] += buffer[i][c];
         }
         begin += count;
     }
@@ -104,20 +108,18 @@ void DrumPadSamplesWidget::unsendColors()
 {
     const quint8 color = m_settings ? m_settings->colorOff() : quint8{0};
 
-    emit sendMidi(midi::MidiMessage {
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonSwap->learnSetting().channel,
         .cmd = m_ui->pushButtonSwap->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonSwap->learnSetting().note,
-        .velocity = color
-    });
-    emit sendMidi(midi::MidiMessage {
+        .velocity = color});
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonStopAll->learnSetting().channel,
         .cmd = m_ui->pushButtonStopAll->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonStopAll->learnSetting().note,
-        .velocity = color
-    });
+        .velocity = color});
 
     for (DrumPadSampleWidget &widget : getWidgets())
         widget.unsendColor();
@@ -125,20 +127,18 @@ void DrumPadSamplesWidget::unsendColors()
 
 void DrumPadSamplesWidget::sendColors()
 {
-    emit sendMidi(midi::MidiMessage {
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonSwap->learnSetting().channel,
         .cmd = m_ui->pushButtonSwap->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonSwap->learnSetting().note,
-        .velocity = m_settings ? m_settings->drumpadColorSwap() : quint8{127}
-    });
-    emit sendMidi(midi::MidiMessage {
+        .velocity = m_settings ? m_settings->drumpadColorSwap() : quint8{127}});
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonStopAll->learnSetting().channel,
         .cmd = m_ui->pushButtonStopAll->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonStopAll->learnSetting().note,
-        .velocity = m_settings ? m_settings->drumpadColorStopAll() : quint8{127}
-    });
+        .velocity = m_settings ? m_settings->drumpadColorStopAll() : quint8{127}});
 
     for (DrumPadSampleWidget &widget : getWidgets())
         widget.sendColor(true);
@@ -152,7 +152,7 @@ void DrumPadSamplesWidget::sequencerTriggerSample(int index)
         qDebug() << "index out of range" << index;
         return;
     }
-    widgets[(index+(m_swapped.load() ? 12 : 0))%24].get().pressed();
+    widgets[(index + (m_swapped.load() ? 12 : 0)) % 24].get().pressed();
 }
 
 void DrumPadSamplesWidget::showSettings()
@@ -183,13 +183,14 @@ void DrumPadSamplesWidget::updateWidgets()
 {
     const auto widgets = getWidgets();
 
-    if (!m_preset.files || !m_preset.id) return;
+    if (!m_preset.files || !m_preset.id)
+        return;
     m_swapped.store(m_ui->pushButtonSwap->isChecked());
     auto files = *m_preset.files;
 
     if (m_ui->pushButtonSwap->isChecked())
         for (int i = 0; i < 12; i++)
-            std::swap(files[i], files[i+12]);
+            std::swap(files[i], files[i + 12]);
 
     auto filesIter = std::cbegin(files);
     auto widgetsIter = std::cbegin(widgets);
@@ -231,30 +232,37 @@ std::array<std::reference_wrapper<DrumPadSampleWidget>, 24> DrumPadSamplesWidget
         std::ref(*m_ui->sampleWidget_21),
         std::ref(*m_ui->sampleWidget_22),
         std::ref(*m_ui->sampleWidget_23),
-        std::ref(*m_ui->sampleWidget_24)
-    };
+        std::ref(*m_ui->sampleWidget_24)};
 }
 
-std::array<QWidget *,24> DrumPadSamplesWidget::sequenceChannelControls()
+std::array<QWidget *, 24> DrumPadSamplesWidget::sequenceChannelControls()
 {
     const auto widgets = getWidgets();
     const int offset = m_swapped.load() ? 12 : 0;
-    std::array<QWidget *,24> controls{};
-    for (int i=0; i<24; ++i) controls[i] = widgets[(i+offset)%24].get().channelControls();
+    std::array<QWidget *, 24> controls{};
+    for (int i = 0; i < 24; ++i)
+        controls[i] = widgets[(i + offset) % 24].get().channelControls();
     return controls;
 }
 
 void DrumPadSamplesWidget::sequenceActions(uint32_t stops, uint32_t triggers)
 {
-    if (!(stops|triggers)) return;
-    const auto widgets=getWidgets();
-    const int offset=m_swapped.load() ? 12 : 0;
-    for (int i=0;i<24;++i) if (stops&(1u<<i)) widgets[(i+offset)%24].get().stopFromAudioThread();
-    for (int i=0;i<24;++i) if (triggers&(1u<<i)) {
-        auto &pad=widgets[(i+offset)%24].get();
-        const int choke=pad.audioChoke();
-        if (choke) for (auto &other:widgets)
-            if (&other.get()!=&pad && other.get().audioChoke()==choke) other.get().stopFromAudioThread();
-        pad.triggerFromAudioThread();
-    }
+    if (!(stops | triggers))
+        return;
+    const auto widgets = getWidgets();
+    const int offset = m_swapped.load() ? 12 : 0;
+    for (int i = 0; i < 24; ++i)
+        if (stops & (1u << i))
+            widgets[(i + offset) % 24].get().stopFromAudioThread();
+    for (int i = 0; i < 24; ++i)
+        if (triggers & (1u << i))
+        {
+            auto &pad = widgets[(i + offset) % 24].get();
+            const int choke = pad.audioChoke();
+            if (choke)
+                for (auto &other : widgets)
+                    if (&other.get() != &pad && other.get().audioChoke() == choke)
+                        other.get().stopFromAudioThread();
+            pad.triggerFromAudioThread();
+        }
 }

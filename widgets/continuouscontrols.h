@@ -18,15 +18,19 @@ public:
     void refreshFeedback();
 signals:
     void sendMidi(const midi::MidiMessage &message);
+
 protected:
     bool eventFilter(QObject *object, QEvent *event) override;
+
 private:
-    struct Entry {
+    struct Entry
+    {
         QPointer<QAbstractSlider> slider;
         QString key;
         int defaultValue{}, channel{-1}, controller{-1};
         bool feedback{}, pending{}, suppressRelease{};
     };
+
     bool active(const Entry &entry) const;
     void save(const Entry &entry);
     void cancelLearn();

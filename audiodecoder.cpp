@@ -34,7 +34,8 @@ void AudioDecoder::createDecoder()
 
 void AudioDecoder::cancel()
 {
-    if (m_decoder) m_decoder->disconnect(this);
+    if (m_decoder)
+        m_decoder->disconnect(this);
     m_decoder.reset(); // Backend releases its source before the source is freed.
     m_device.reset();
     m_bytearray.clear();
@@ -43,13 +44,20 @@ void AudioDecoder::cancel()
 
 void AudioDecoder::destroy(std::unique_ptr<AudioDecoder> &decoder)
 {
-    if (!decoder) return;
-    if (decoder->thread()==QThread::currentThread()) {
+    if (!decoder)
+        return;
+    if (decoder->thread() == QThread::currentThread())
+    {
         decoder.reset();
-    } else {
+    }
+    else
+    {
         // The owner shuts down its widgets before stopping the decoder thread.
         Q_ASSERT(decoder->thread()->isRunning());
-        QMetaObject::invokeMethod(decoder.get(), [&decoder] { decoder.reset(); },
+        QMetaObject::invokeMethod(decoder.get(), [&decoder]
+                                  {
+                                      decoder.reset();
+                                  },
                                   Qt::BlockingQueuedConnection);
     }
 }
@@ -77,15 +85,18 @@ void AudioDecoder::startDecodingData(QByteArray data, quint64 requestId)
 void AudioDecoder::error(const QAudioDecoder::Error error)
 {
     qDebug() << "error:" << error << m_decoder->errorString() << m_decoder->sourceFilename();
-    if (m_device) emit dataDecodeFailed(m_requestId, m_decoder->errorString());
+    if (m_device)
+        emit dataDecodeFailed(m_requestId, m_decoder->errorString());
 }
 
 void AudioDecoder::finished()
 {
     QAudioBuffer buffer{std::move(m_bytearray), audioFormat()};
     auto waveform = std::make_shared<GraphRenderer::Waveform>(buffer);
-    if (m_device) emit dataDecoded(buffer, std::move(waveform), m_requestId);
-    else {
+    if (m_device)
+        emit dataDecoded(buffer, std::move(waveform), m_requestId);
+    else
+    {
         emit filenameDecoded(buffer, waveform, m_decoder->sourceFilename());
         emit decodingFinished(buffer, std::move(waveform));
     }
@@ -95,9 +106,10 @@ void AudioDecoder::bufferReady()
 {
     const auto &format = m_decoder->audioFormat();
     const auto buffer = m_decoder->read();
-    if (!buffer.isValid()) return;
+    if (!buffer.isValid())
+        return;
 
-    Q_ASSERT(buffer.byteCount() == buffer.sampleCount() * (format.sampleSize()/8));
+    Q_ASSERT(buffer.byteCount() == buffer.sampleCount() * (format.sampleSize() / 8));
 
     m_bytearray.append(buffer.constData<char>(), buffer.byteCount());
 
@@ -115,11 +127,12 @@ void AudioDecoder::durationChanged(const qint64 duration)
         return;
 
     const auto &format = m_decoder->audioFormat();
-    const auto reserve = (format.sampleSize()/8) * format.sampleRate() * format.channelCount() * (duration + 1000) / 1000;
+    const auto reserve = (format.sampleSize() / 8) * format.sampleRate() * format.channelCount() * (duration + 1000) / 1000;
     m_bytearray.reserve(reserve);
 }
 
-namespace {
+namespace
+{
 void registerMetaType()
 {
     qRegisterMetaType<GraphRenderer::WaveformPtr>();

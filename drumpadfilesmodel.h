@@ -6,7 +6,11 @@
 
 #include "drumpadpresets.h"
 
-namespace drumpad_presets { struct Preset; struct File; }
+namespace drumpad_presets
+{
+struct Preset;
+struct File;
+}
 
 class DrumPadFilesModel : public QAbstractTableModel
 {

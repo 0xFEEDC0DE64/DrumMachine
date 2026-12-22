@@ -7,7 +7,10 @@
 
 #include "midilearnsetting.h"
 
-namespace midi { struct MidiMessage; }
+namespace midi
+{
+struct MidiMessage;
+}
 
 class MidiTabWidget : public QTabWidget
 {

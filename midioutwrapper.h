@@ -5,7 +5,10 @@
 
 #include "rtmidi/RtMidi.h"
 
-namespace midi { struct MidiMessage; }
+namespace midi
+{
+struct MidiMessage;
+}
 
 class MidiOutWrapper : public QObject
 {

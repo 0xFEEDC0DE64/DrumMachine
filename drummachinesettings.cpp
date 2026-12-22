@@ -492,8 +492,7 @@ MidiLearnSetting DrumMachineSettings::learnSetting(const QString &key) const
     return MidiLearnSetting{
         .cmd = midi::Command(value(QString{"%0_cmd"}.arg(key), std::to_underlying(midi::Command::NoteOn)).value<std::underlying_type_t<midi::Command>>()),
         .channel = value(QString{"%0_channel"}.arg(key), 99).value<quint8>(),
-        .note = value(QString{"%0_note"}.arg(key), 99).value<quint8>()
-    };
+        .note = value(QString{"%0_note"}.arg(key), 99).value<quint8>()};
 }
 
 void DrumMachineSettings::setLearnSetting(const QString &key, const MidiLearnSetting &value)

@@ -4,13 +4,36 @@
 #include <QHash>
 #include "trackmetadata.h"
 
-class AudioFilesModel : public QAbstractTableModel {
+ class AudioFilesModel : public QAbstractTableModel
+{
     Q_OBJECT
 public:
-    enum Column { Name, Title, Artist, Album, Date, Genre, Bpm, Key, Duration, Bitrate, Size, Type, Modified, ColumnCount };
+    enum Column
+    {
+        Name,
+        Title,
+        Artist,
+        Album,
+        Date,
+        Genre,
+        Bpm,
+        Key,
+        Duration,
+        Bitrate,
+        Size,
+        Type,
+        Modified,
+        ColumnCount
+    };
+
     explicit AudioFilesModel(QObject *parent = nullptr, TrackMetadataCache *cache = nullptr);
     void setDirectory(const QString &directory);
-    QString directory() const { return m_directory; }
+
+    QString directory() const
+    {
+        return m_directory;
+    }
+
     QString filePath(const QModelIndex &index) const;
     int rowCount(const QModelIndex &parent = {}) const override;
     int columnCount(const QModelIndex &parent = {}) const override;
@@ -19,11 +42,21 @@ public:
     Qt::ItemFlags flags(const QModelIndex &index) const override;
     QStringList mimeTypes() const override;
     QMimeData *mimeData(const QModelIndexList &indexes) const override;
-    Qt::DropActions supportedDragActions() const override { return Qt::CopyAction; }
+
+    Qt::DropActions supportedDragActions() const override
+    {
+        return Qt::CopyAction;
+    }
+
 private:
-    struct Row { QFileInfo file; TrackMetadata tags; };
+    struct Row
+    {
+        QFileInfo file;
+        TrackMetadata tags;
+    };
+
     QVector<Row> m_rows;
-    QHash<QString,int> m_paths;
+    QHash<QString, int> m_paths;
     QString m_directory;
     quint64 m_generation{};
     TrackMetadataCache *m_cache;

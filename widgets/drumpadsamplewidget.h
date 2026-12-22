@@ -10,13 +10,20 @@
 #include "audiopeaklevels.h"
 #include "graphrenderer.h"
 
-namespace Ui { class DrumPadSampleWidget; }
+namespace Ui
+{
+class DrumPadSampleWidget;
+}
 class QNetworkAccessManager;
 class QNetworkReply;
 class QAudioBuffer;
 class AudioDecoder;
 class DrumMachineSettings;
-namespace midi { struct MidiMessage; }
+
+namespace midi
+{
+struct MidiMessage;
+}
 struct frame_t;
 
 class DrumPadSampleWidget : public QFrame
@@ -27,9 +34,17 @@ public:
     explicit DrumPadSampleWidget(QWidget *parent = nullptr);
     ~DrumPadSampleWidget() override;
 
-    quint8 padNr() const { return m_padNr; }
+    quint8 padNr() const
+    {
+        return m_padNr;
+    }
+
     void setPadNr(quint8 padNr);
-    QWidget *channelControls() const { return m_channelControls; }
+
+    QWidget *channelControls() const
+    {
+        return m_channelControls;
+    }
 
     void loadSettings(DrumMachineSettings &settings);
 
@@ -44,9 +59,21 @@ public:
     void released();
 
     void forceStop();
-    int audioChoke() const { return m_audioChoke.load(); }
-    void triggerFromAudioThread() { m_player.restartFromAudioThread(); }
-    void stopFromAudioThread() { m_player.stopFromAudioThread(); }
+
+    int audioChoke() const
+    {
+        return m_audioChoke.load();
+    }
+
+    void triggerFromAudioThread()
+    {
+        m_player.restartFromAudioThread();
+    }
+
+    void stopFromAudioThread()
+    {
+        m_player.stopFromAudioThread();
+    }
 
     void injectNetworkAccessManager(QNetworkAccessManager &networkAccessManager);
     void injectDecodingThread(QThread &thread);

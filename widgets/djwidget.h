@@ -9,10 +9,17 @@
 #include "audiofilesmodel.h"
 #include "audioeffects.h"
 
-namespace Ui { class DjWidget; }
+namespace Ui
+{
+class DjWidget;
+}
 class DrumMachineSettings;
 struct frame_t;
-namespace midi { struct MidiMessage; }
+
+namespace midi
+{
+struct MidiMessage;
+}
 
 class DjWidget : public QWidget
 {

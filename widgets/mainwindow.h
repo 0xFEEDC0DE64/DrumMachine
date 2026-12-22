@@ -16,8 +16,15 @@
 #include "peakmeter.h"
 #include "continuouscontrols.h"
 
-namespace Ui { class MainWindow; }
-namespace midi { struct MidiMessage; }
+namespace Ui
+{
+class MainWindow;
+}
+
+namespace midi
+{
+struct MidiMessage;
+}
 struct frame_t;
 
 class MainWindow : public QMainWindow
@@ -52,7 +59,7 @@ private:
 
     DrumMachineSettings m_settings;
 
-    std::unique_ptr<PaStream, void(*)(PaStream*)> m_paStream;
+    std::unique_ptr<PaStream, void (*)(PaStream *)> m_paStream;
 
     MidiInWrapper m_midiIn;
     MidiOutWrapper m_midiOut;

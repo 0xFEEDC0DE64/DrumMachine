@@ -4,7 +4,8 @@
 #include <QDebugStateSaver>
 #include <QDataStream>
 
-namespace {
+namespace
+{
 void registerMidiLearnMessageMetatype()
 {
     qRegisterMetaType<MidiLearnSetting>();

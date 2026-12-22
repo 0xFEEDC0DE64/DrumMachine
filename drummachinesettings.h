@@ -49,8 +49,6 @@ public:
     quint8 defaultColorTabWidget() const;
     void setColorTabWidget(quint8 colorTabWidget);
 
-
-
     QString drumpadLastPresetId() const;
     void setDrumpadLastPresetId(const QString &lastPresetId);
 
@@ -112,8 +110,6 @@ public:
 
     MidiLearnSetting drumpadSample(quint8 pad) const;
     void setDrumpadSample(quint8 pad, const MidiLearnSetting &value);
-
-
 
     QString loopstationLastPresetId() const;
     void setLoopstationLastPresetId(const QString &lastPresetId);

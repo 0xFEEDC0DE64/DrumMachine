@@ -2,8 +2,10 @@
 
 #include "jsonconverters.h"
 
-namespace json_converters {
-namespace drumpad {
+namespace json_converters
+{
+namespace drumpad
+{
 
 drumpad_presets::PresetsConfig parsePresetsConfig(const QJsonObject &jsonObj)
 {

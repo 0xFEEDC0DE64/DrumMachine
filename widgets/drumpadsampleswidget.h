@@ -10,8 +10,15 @@
 #include "audioeffects.h"
 #include "audiopeaklevels.h"
 
-namespace Ui { class DrumPadSamplesWidget; }
-namespace midi { struct MidiMessage; }
+namespace Ui
+{
+class DrumPadSamplesWidget;
+}
+
+namespace midi
+{
+struct MidiMessage;
+}
 class QNetworkAccessManager;
 class DrumPadSampleWidget;
 class DrumMachineSettings;
@@ -28,7 +35,7 @@ public:
     void loadSettings(DrumMachineSettings &settings);
 
     void setPreset(const drumpad_presets::Preset &preset);
-    std::array<QWidget *,24> sequenceChannelControls();
+    std::array<QWidget *, 24> sequenceChannelControls();
 
     void midiReceived(const midi::MidiMessage &message);
 

@@ -1,15 +1,15 @@
 #include "midiinwrapper.h"
 
+#include <chrono>
+
 #include <QCoreApplication>
 #include <QMetaType>
 #include <QDebug>
 #include <QDateTime>
 
-#include <chrono>
-
 #include "midicontainers.h"
 
-MidiInWrapper::MidiInWrapper(RtMidi::Api api, const QString& clientName, unsigned int queueSizeLimit, QObject *parent) :
+MidiInWrapper::MidiInWrapper(RtMidi::Api api, const QString &clientName, unsigned int queueSizeLimit, QObject *parent) :
     QObject{parent},
     midiIn{api, clientName.toStdString(), queueSizeLimit}
 {
@@ -62,7 +62,7 @@ void MidiInWrapper::mycallback(double deltatime, std::vector<unsigned char> *mes
         return;
     }
 
-    auto wrapper = static_cast<MidiInWrapper*>(userData);
+    auto wrapper = static_cast<MidiInWrapper *>(userData);
 
     if (!message)
     {

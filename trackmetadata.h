@@ -9,7 +9,8 @@
 #include <QSet>
 #include <QThreadPool>
 
-struct TrackMetadata {
+struct TrackMetadata
+{
     QString path, title, artist, album, date, genre, key;
     qint64 size{}, modified{};
     int duration{}, bitrate{}, sampleRate{}, track{};
@@ -20,7 +21,8 @@ struct TrackMetadata {
 Q_DECLARE_METATYPE(TrackMetadata)
 
 // GUI-owned service; tag parsing, thumbnail decoding and SQLite run on one worker.
-class TrackMetadataCache : public QObject {
+class TrackMetadataCache : public QObject
+{
     Q_OBJECT
 public:
     explicit TrackMetadataCache(QString databasePath, QObject *parent = nullptr);
@@ -30,6 +32,7 @@ public:
     static bool isAudioFile(const QFileInfo &file);
 signals:
     void ready(const TrackMetadata &metadata);
+
 private:
     void startNext();
     bool m_busy{};

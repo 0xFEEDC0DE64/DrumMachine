@@ -41,7 +41,7 @@ void MidiTabWidget::learn(int index)
     }
     else
     {
-startLearn:
+    startLearn:
         m_oldColor = tabBar()->tabTextColor(index);
         tabBar()->setTabTextColor(index, Qt::red);
         m_learning = index;
@@ -56,10 +56,9 @@ void MidiTabWidget::midiReceived(const midi::MidiMessage &message)
     if (m_learning)
     {
         setLearnSetting(*m_learning, MidiLearnSetting{
-                            .cmd = message.cmd == midi::Command::NoteOff ? midi::Command::NoteOn : message.cmd,
-                            .channel = message.channel,
-                            .note = message.note
-                        });
+                                         .cmd = message.cmd == midi::Command::NoteOff ? midi::Command::NoteOn : message.cmd,
+                                         .channel = message.channel,
+                                         .note = message.note});
 
         learn(*m_learning);
     }
@@ -105,7 +104,7 @@ void MidiTabWidget::showContextMenu(const QPoint &pos)
         menu.addAction(tr("note: %0").arg(learnSetting.note))->setDisabled(true);
     }
     if (const auto selectedAction = menu.exec(tabBar()->mapToGlobal(pos));
-            selectedAction == learnAction)
+        selectedAction == learnAction)
     {
         learn(index);
     }

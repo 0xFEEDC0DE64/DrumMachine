@@ -8,7 +8,8 @@
 #include <QString>
 #include <QDateTime>
 
-namespace loopstation_presets {
+namespace loopstation_presets
+{
 
 struct Filter
 {

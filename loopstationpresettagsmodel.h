@@ -2,7 +2,10 @@
 
 #include <QAbstractListModel>
 
-namespace loopstation_presets { struct Preset; }
+namespace loopstation_presets
+{
+struct Preset;
+}
 
 class LoopStationPresetTagsModel : public QAbstractListModel
 {

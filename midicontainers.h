@@ -2,10 +2,12 @@
 
 #include <QObject>
 
-namespace midi {
+namespace midi
+{
 Q_NAMESPACE
 
-enum class Command : uint8_t {
+enum class Command : uint8_t
+{
     NoteOff,
     NoteOn,
     PolyphonicKeyPressure,
@@ -18,9 +20,9 @@ Q_ENUM_NS(Command)
 
 struct MidiMessage
 {
-    uint8_t channel:4;
-    Command cmd:3;
-    bool flag:1;
+    uint8_t channel : 4;
+    Command cmd : 3;
+    bool flag : 1;
     uint8_t note;
     uint8_t velocity;
 

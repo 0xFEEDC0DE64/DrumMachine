@@ -7,7 +7,8 @@
 
 #include "drumpadpresets.h"
 
-enum {
+enum
+{
     ColumnId,
     ColumnName,
     ColumnAuthor,
@@ -213,22 +214,38 @@ QVariant DrumPadPresetsModel::data(const QModelIndex &index, int role) const
 
         return handleData(preset.id);
     }
-    case ColumnName: return handleData(preset.name);
-    case ColumnAuthor: return handleData(preset.author);
-    case ColumnOrderBy: return handleData(preset.orderBy);
-    case ColumnVersion: return handleData(preset.version);
-    case ColumnTempo: return handleData(preset.tempo);
-    case ColumnPrice: return handleData(preset.price);
-    case ColumnPriceForSession: return handleData(preset.priceForSession);
-    case ColumnHasInfo: return handleData(preset.hasInfo);
-    case ColumnTags: return handleStringVectorData(preset.tags);
-    case ColumnDELETED: return handleData(preset.DELETED);
-    case ColumnDifficulty: return handleData(preset.difficulty);
-    case ColumnSample: return handleData(preset.sample);
-    case ColumnAudioPreview1Name: return handleData(preset.audioPreview1Name);
-    case ColumnAudioPreview2Name: return handleData(preset.audioPreview2Name);
-    case ColumnBeatSchool: return sequenceCount(preset.beatSchool);
-    case ColumnEasyPlay: return sequenceCount(preset.easyPlay);
+    case ColumnName:
+        return handleData(preset.name);
+    case ColumnAuthor:
+        return handleData(preset.author);
+    case ColumnOrderBy:
+        return handleData(preset.orderBy);
+    case ColumnVersion:
+        return handleData(preset.version);
+    case ColumnTempo:
+        return handleData(preset.tempo);
+    case ColumnPrice:
+        return handleData(preset.price);
+    case ColumnPriceForSession:
+        return handleData(preset.priceForSession);
+    case ColumnHasInfo:
+        return handleData(preset.hasInfo);
+    case ColumnTags:
+        return handleStringVectorData(preset.tags);
+    case ColumnDELETED:
+        return handleData(preset.DELETED);
+    case ColumnDifficulty:
+        return handleData(preset.difficulty);
+    case ColumnSample:
+        return handleData(preset.sample);
+    case ColumnAudioPreview1Name:
+        return handleData(preset.audioPreview1Name);
+    case ColumnAudioPreview2Name:
+        return handleData(preset.audioPreview2Name);
+    case ColumnBeatSchool:
+        return sequenceCount(preset.beatSchool);
+    case ColumnEasyPlay:
+        return sequenceCount(preset.easyPlay);
     }
 
     Q_UNREACHABLE();
@@ -249,23 +266,40 @@ QVariant DrumPadPresetsModel::headerData(int section, Qt::Orientation orientatio
 
     switch (section)
     {
-    case ColumnId: return tr("id");
-    case ColumnName: return tr("name");
-    case ColumnAuthor: return tr("author");
-    case ColumnOrderBy: return tr("orderBy");
-    case ColumnVersion: return tr("version");
-    case ColumnTempo: return tr("tempo");
-    case ColumnPrice: return tr("price");
-    case ColumnPriceForSession: return tr("priceForSession");
-    case ColumnHasInfo: return tr("hasInfo");
-    case ColumnTags: return tr("tags");
-    case ColumnDELETED: return tr("DELETED");
-    case ColumnDifficulty: return tr("difficulty");
-    case ColumnSample: return tr("sample");
-    case ColumnAudioPreview1Name: return tr("audioPreview1Name");
-    case ColumnAudioPreview2Name: return tr("audioPreview2Name");
-    case ColumnBeatSchool: return tr("beatSchool");
-    case ColumnEasyPlay: return tr("easyPlay");
+    case ColumnId:
+        return tr("id");
+    case ColumnName:
+        return tr("name");
+    case ColumnAuthor:
+        return tr("author");
+    case ColumnOrderBy:
+        return tr("orderBy");
+    case ColumnVersion:
+        return tr("version");
+    case ColumnTempo:
+        return tr("tempo");
+    case ColumnPrice:
+        return tr("price");
+    case ColumnPriceForSession:
+        return tr("priceForSession");
+    case ColumnHasInfo:
+        return tr("hasInfo");
+    case ColumnTags:
+        return tr("tags");
+    case ColumnDELETED:
+        return tr("DELETED");
+    case ColumnDifficulty:
+        return tr("difficulty");
+    case ColumnSample:
+        return tr("sample");
+    case ColumnAudioPreview1Name:
+        return tr("audioPreview1Name");
+    case ColumnAudioPreview2Name:
+        return tr("audioPreview2Name");
+    case ColumnBeatSchool:
+        return tr("beatSchool");
+    case ColumnEasyPlay:
+        return tr("easyPlay");
     }
 
     Q_UNREACHABLE();

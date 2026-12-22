@@ -5,8 +5,10 @@
 class QJsonObject;
 class QJsonValue;
 
-namespace json_converters {
-namespace loopstation {
+namespace json_converters
+{
+namespace loopstation
+{
 
 loopstation_presets::PresetsConfig parsePresetsConfig(const QJsonObject &jsonObj);
 std::vector<loopstation_presets::Category> parseCategoryVector(const QJsonValue &jsonValue);

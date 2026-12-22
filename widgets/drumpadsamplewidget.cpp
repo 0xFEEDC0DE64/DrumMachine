@@ -24,13 +24,14 @@ DrumPadSampleWidget::DrumPadSampleWidget(QWidget *parent) :
     m_player{this}
 {
     m_ui->setupUi(this);
-    m_channelControls = new QWidget(this);
+    m_channelControls = new QWidget{this};
     m_channelControls->hide();
-    auto *controls = new QHBoxLayout(m_channelControls);
+    auto *controls = new QHBoxLayout{m_channelControls};
     controls->setContentsMargins(1, 0, 1, 0);
     controls->setSpacing(2);
-    const auto makeDial = [&](const char *name, const QString &description, int minimum, int maximum, int value) {
-        auto *dial = new QDial(m_channelControls);
+    const auto makeDial = [&](const char *name, const QString &description, int minimum, int maximum, int value)
+    {
+        auto *dial = new QDial{m_channelControls};
         dial->setObjectName(QString::fromLatin1(name));
         dial->setAccessibleName(description);
         dial->setToolTip(description);
@@ -43,20 +44,44 @@ DrumPadSampleWidget::DrumPadSampleWidget(QWidget *parent) :
     auto *volume = makeDial("dialVolume", tr("Volume: 0–100%"), 0, 100, 100);
     auto *pan = makeDial("dialPan", tr("Pan / stereo balance: left — center — right"), -100, 100, 0);
     auto *speed = makeDial("dialSpeed", tr("Speed / pitch: 80–120%, default 100%"), 80, 120, 100);
-    connect(volume, &QDial::valueChanged, &m_player, [this](int value) { m_player.setVolume(value/100.f); });
-    connect(pan, &QDial::valueChanged, &m_player, [this](int value) { m_player.setPan(value/100.f); });
-    connect(speed, &QDial::valueChanged, &m_player, [this](int value) { m_player.setSpeed(value/100.f); });
-    connect(&m_player, &AudioPlayer::volumeChanged, volume, [volume](float value) { QSignalBlocker block(volume); volume->setValue(qRound(value*100)); });
-    connect(&m_player, &AudioPlayer::panChanged, pan, [pan](float value) { QSignalBlocker block(pan); pan->setValue(qRound(value*100)); });
-    connect(&m_player, &AudioPlayer::speedChanged, speed, [speed](float value) { QSignalBlocker block(speed); speed->setValue(qRound(value*100)); });
-    auto *meter = new PeakMeter(m_levels, m_channelControls, PeakMeter::Style::Compact);
+    connect(volume, &QDial::valueChanged, &m_player, [this](int value)
+            {
+                m_player.setVolume(value / 100.f);
+            });
+    connect(pan, &QDial::valueChanged, &m_player, [this](int value)
+            {
+                m_player.setPan(value / 100.f);
+            });
+    connect(speed, &QDial::valueChanged, &m_player, [this](int value)
+            {
+                m_player.setSpeed(value / 100.f);
+            });
+    connect(&m_player, &AudioPlayer::volumeChanged, volume, [volume](float value)
+            {
+                QSignalBlocker block{volume};
+                volume->setValue(qRound(value * 100));
+            });
+    connect(&m_player, &AudioPlayer::panChanged, pan, [pan](float value)
+            {
+                QSignalBlocker block{pan};
+                pan->setValue(qRound(value * 100));
+            });
+    connect(&m_player, &AudioPlayer::speedChanged, speed, [speed](float value)
+            {
+                QSignalBlocker block{speed};
+                speed->setValue(qRound(value * 100));
+            });
+    auto *meter = new PeakMeter{m_levels, m_channelControls, PeakMeter::Style::Compact};
     meter->setFixedWidth(38);
     meter->setToolTip(tr("Sample peaks after volume and pan, before bank/master effects."));
     controls->addWidget(meter);
     connect(&m_player, &AudioPlayer::bufferChanged, meter, &PeakMeter::reset);
 
     connect(&m_player, &AudioPlayer::playingChanged, this, &DrumPadSampleWidget::updateStatus);
-    connect(&m_player, &AudioPlayer::positionChanged, this, [this](double) { update(); });
+    connect(&m_player, &AudioPlayer::positionChanged, this, [this](double)
+            {
+                update();
+            });
 
     connect(m_ui->pushButtonPlay, &QAbstractButton::pressed, this, &DrumPadSampleWidget::pressed);
     connect(m_ui->pushButtonPlay, &QAbstractButton::released, this, &DrumPadSampleWidget::released);
@@ -73,7 +98,7 @@ DrumPadSampleWidget::~DrumPadSampleWidget()
 void DrumPadSampleWidget::setPadNr(quint8 padNr)
 {
     m_padNr = padNr;
-    m_channelControls->setObjectName(QStringLiteral("sampleChannel%1").arg(padNr+1));
+    m_channelControls->setObjectName(QStringLiteral("sampleChannel%1").arg(padNr + 1));
 }
 
 void DrumPadSampleWidget::loadSettings(DrumMachineSettings &settings)
@@ -82,13 +107,14 @@ void DrumPadSampleWidget::loadSettings(DrumMachineSettings &settings)
 
     m_ui->pushButtonPlay->setLearnSetting(m_settings->drumpadSample(m_padNr));
 
-    connect(m_ui->pushButtonPlay, &MidiButton::learnSettingChanged, this, [this](const MidiLearnSetting &learnSetting){
-        Q_ASSERT(m_settings);
-        if (m_settings)
-            m_settings->setDrumpadSample(m_padNr, learnSetting);
-        else
-            qWarning() << "no settings available";
-    });
+    connect(m_ui->pushButtonPlay, &MidiButton::learnSettingChanged, this, [this](const MidiLearnSetting &learnSetting)
+            {
+                Q_ASSERT(m_settings);
+                if (m_settings)
+                    m_settings->setDrumpadSample(m_padNr, learnSetting);
+                else
+                    qWarning() << "no settings available";
+            });
 }
 
 void DrumPadSampleWidget::setFile(const QString &presetId, const drumpad_presets::File &file)
@@ -106,12 +132,12 @@ void DrumPadSampleWidget::setFile(const QString &presetId, const drumpad_presets
 
 int DrumPadSampleWidget::volume() const
 {
-    return qRound(m_player.volume()*100);
+    return qRound(m_player.volume() * 100);
 }
 
 void DrumPadSampleWidget::setVolume(int volume)
 {
-    m_player.setVolume(std::clamp(volume, 0, 100)/100.f);
+    m_player.setVolume(std::clamp(volume, 0, 100) / 100.f);
 }
 
 std::optional<int> DrumPadSampleWidget::choke() const
@@ -147,20 +173,25 @@ void DrumPadSampleWidget::injectNetworkAccessManager(QNetworkAccessManager &netw
 
 void DrumPadSampleWidget::injectDecodingThread(QThread &thread)
 {
-    QMetaObject::invokeMethod(QAbstractEventDispatcher::instance(&thread), [this](){
-        m_decoder = std::make_unique<AudioDecoder>();
-        connect(this, &DrumPadSampleWidget::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingData);
-        connect(m_decoder.get(), &AudioDecoder::dataDecoded, this, &DrumPadSampleWidget::decodingFinished);
-        connect(m_decoder.get(), &AudioDecoder::dataDecodeFailed, this, [this](quint64 id, const QString &message) {
-            if (id != m_requestId) return;
-            m_decoding = false;
-            m_decodeFailed = true;
-            updateStatus();
-            m_ui->statusLabel->setToolTip(message);
-        });
-        connect(this, &DrumPadSampleWidget::cancelDecoding, m_decoder.get(), &AudioDecoder::cancel);
-    }, Qt::BlockingQueuedConnection);
-    if (m_reply && m_reply->isFinished()) requestFinished();
+    QMetaObject::invokeMethod(QAbstractEventDispatcher::instance(&thread), [this]()
+                              {
+                                  m_decoder = std::make_unique<AudioDecoder>();
+                                  connect(this, &DrumPadSampleWidget::startDecoding, m_decoder.get(), &AudioDecoder::startDecodingData);
+                                  connect(m_decoder.get(), &AudioDecoder::dataDecoded, this, &DrumPadSampleWidget::decodingFinished);
+                                  connect(m_decoder.get(), &AudioDecoder::dataDecodeFailed, this, [this](quint64 id, const QString &message)
+                                          {
+                                              if (id != m_requestId)
+                                                  return;
+                                              m_decoding = false;
+                                              m_decodeFailed = true;
+                                              updateStatus();
+                                              m_ui->statusLabel->setToolTip(message);
+                                          });
+                                  connect(this, &DrumPadSampleWidget::cancelDecoding, m_decoder.get(), &AudioDecoder::cancel);
+                              },
+                              Qt::BlockingQueuedConnection);
+    if (m_reply && m_reply->isFinished())
+        requestFinished();
 }
 
 void DrumPadSampleWidget::writeSamples(frame_t *begin, frame_t *end)
@@ -174,11 +205,11 @@ void DrumPadSampleWidget::paintEvent(QPaintEvent *event)
     if (!m_waveform || m_waveform->frameCount() == 0)
         return;
 
-    QPainter painter(this);
+    QPainter painter{this};
     const double progress = m_player.playing()
-            ? m_player.position() / m_waveform->frameCount() : 0.;
-    GraphRenderer::renderProgressBackground(painter, rect().adjusted(frameWidth(), frameWidth(),
-                                            -frameWidth(), -frameWidth()), *m_waveform,
+                                ? m_player.position() / m_waveform->frameCount()
+                                : 0.;
+    GraphRenderer::renderProgressBackground(painter, rect().adjusted(frameWidth(), frameWidth(), -frameWidth(), -frameWidth()), *m_waveform,
                                             progress, palette().color(QPalette::WindowText));
 }
 
@@ -193,13 +224,12 @@ void DrumPadSampleWidget::unsendColor()
 
     const quint8 color = m_settings ? m_settings->colorOff() : quint8{0};
 
-    emit sendMidi(midi::MidiMessage {
+    emit sendMidi(midi::MidiMessage{
         .channel = m_ui->pushButtonPlay->learnSetting().channel,
         .cmd = m_ui->pushButtonPlay->learnSetting().cmd,
         .flag = true,
         .note = m_ui->pushButtonPlay->learnSetting().note,
-        .velocity = color
-    });
+        .velocity = color});
 
     m_lastMidiColor = color;
 }
@@ -233,13 +263,12 @@ void DrumPadSampleWidget::sendColor(bool force)
 
     if (force || newColor != m_lastMidiColor)
     {
-        emit sendMidi(midi::MidiMessage {
+        emit sendMidi(midi::MidiMessage{
             .channel = m_ui->pushButtonPlay->learnSetting().channel,
             .cmd = m_ui->pushButtonPlay->learnSetting().cmd,
             .flag = true,
             .note = m_ui->pushButtonPlay->learnSetting().note,
-            .velocity = newColor
-        });
+            .velocity = newColor});
         m_lastMidiColor = newColor;
     }
 }
@@ -252,11 +281,13 @@ void DrumPadSampleWidget::updateStatus()
         const auto bright = m_player.playing() ? 255 : 155;
         const auto dark = m_player.playing() ?
 #if !defined(Q_OS_WIN)
-        80 : 0
+                                             80
+                                             : 0
 #else
-        180 : 80
+                                             180
+                                             : 80
 #endif
-;
+            ;
 
         const auto &color = *m_file->color;
         if (color == "purple")
@@ -315,8 +346,10 @@ void DrumPadSampleWidget::updateStatus()
 
 void DrumPadSampleWidget::requestFinished()
 {
-    if (!m_reply || (sender() && sender() != m_reply.get())) return;
-    if (m_decoder && m_reply->error() == QNetworkReply::NoError) {
+    if (!m_reply || (sender() && sender() != m_reply.get()))
+        return;
+    if (m_decoder && m_reply->error() == QNetworkReply::NoError)
+    {
         const auto data = m_reply->readAll();
         m_reply->disconnect(this);
         m_reply.reset();
@@ -328,7 +361,8 @@ void DrumPadSampleWidget::requestFinished()
 
 void DrumPadSampleWidget::decodingFinished(const QAudioBuffer &buffer, GraphRenderer::WaveformPtr waveform, quint64 requestId)
 {
-    if (requestId != m_requestId) return;
+    if (requestId != m_requestId)
+        return;
     m_decoding = false;
     m_decodeFailed = !buffer.isValid();
     m_player.setBuffer(buffer);
@@ -345,7 +379,8 @@ void DrumPadSampleWidget::startRequest()
     m_decodeFailed = false;
     m_ui->statusLabel->setToolTip({});
     m_decoding = false;
-    if (m_reply) {
+    if (m_reply)
+    {
         m_reply->disconnect(this);
         m_reply->abort();
         m_reply.reset();
@@ -357,7 +392,10 @@ void DrumPadSampleWidget::startRequest()
         request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
         request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, true);
         m_reply = std::shared_ptr<QNetworkReply>{m_networkAccessManager->get(request),
-            [](QNetworkReply *reply) { reply->deleteLater(); }};
+                                                 [](QNetworkReply *reply)
+                                                 {
+                                                     reply->deleteLater();
+                                                 }};
         connect(m_reply.get(), &QNetworkReply::finished, this, &DrumPadSampleWidget::requestFinished);
     }
 

@@ -20,7 +20,7 @@ void ScratchWidget::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event)
 
-    QPainter painter(this);
+    QPainter painter{this};
     const QRect area = rect();
     painter.fillRect(area, palette().color(QPalette::Base));
     if (area.isEmpty())
@@ -32,7 +32,8 @@ void ScratchWidget::paintEvent(QPaintEvent *event)
     // The grid spans the entire widget, including space before or after a track.
     const qint64 firstBeat = qint64(std::floor(firstFrame / m_framesPerBeat));
     const qint64 lastBeat = qint64(std::ceil((firstFrame + area.width() * framesPerPixel) / m_framesPerBeat));
-    for (qint64 beat = firstBeat; beat <= lastBeat; ++beat) {
+    for (qint64 beat = firstBeat; beat <= lastBeat; ++beat)
+    {
         const int x = int(std::round((beat * double(m_framesPerBeat) - firstFrame) / framesPerPixel));
         const bool bar = (beat % 4) == 0;
         painter.setPen(QColor(215, 225, 235, bar ? 45 : 20));
@@ -49,7 +50,8 @@ void ScratchWidget::paintEvent(QPaintEvent *event)
 
 void ScratchWidget::mousePressEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton) {
+    if (event->button() == Qt::LeftButton)
+    {
         m_scratching = true;
         m_mouseX = event->x();
         m_timestamp = QDateTime::currentDateTime();
@@ -61,7 +63,8 @@ void ScratchWidget::mousePressEvent(QMouseEvent *event)
 
 void ScratchWidget::mouseReleaseEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton) {
+    if (event->button() == Qt::LeftButton)
+    {
         m_timer.stop();
         emit scratchSpeed(1.f);
         m_scratching = false;
@@ -72,7 +75,8 @@ void ScratchWidget::mouseReleaseEvent(QMouseEvent *event)
 
 void ScratchWidget::mouseMoveEvent(QMouseEvent *event)
 {
-    if (m_scratching) {
+    if (m_scratching)
+    {
         const auto now = QDateTime::currentDateTime();
         const int dx = m_mouseX - event->x();
         const int dt = m_timestamp.msecsTo(now);

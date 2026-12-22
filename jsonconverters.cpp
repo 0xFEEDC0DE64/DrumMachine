@@ -4,19 +4,27 @@
 
 #include <QJsonParseError>
 
-namespace json_converters {
+namespace json_converters
+{
 
 QString jsonTypeToString(QJsonValue::Type type)
 {
     switch (type)
     {
-    case QJsonValue::Null: return "Null";
-    case QJsonValue::Bool: return "Bool";
-    case QJsonValue::Double: return "Double";
-    case QJsonValue::String: return "String";
-    case QJsonValue::Array: return "Array";
-    case QJsonValue::Object: return "Object";
-    case QJsonValue::Undefined: return "Undefined";
+    case QJsonValue::Null:
+        return "Null";
+    case QJsonValue::Bool:
+        return "Bool";
+    case QJsonValue::Double:
+        return "Double";
+    case QJsonValue::String:
+        return "String";
+    case QJsonValue::Array:
+        return "Array";
+    case QJsonValue::Object:
+        return "Object";
+    case QJsonValue::Undefined:
+        return "Undefined";
     default:
         qWarning() << "unknown jsonType" << type;
         return QString{"unknown jsonType %0"}.arg(type);
@@ -88,7 +96,6 @@ bool parseBoolStr(const QJsonValue &jsonValue)
     }
     else
         throw std::runtime_error{QString{"json value for str-bool is not a bool or string but %0"}.arg(jsonTypeToString(jsonValue.type())).toStdString()};
-
 }
 
 std::vector<int> parseIntVector(const QJsonValue &jsonValue)
@@ -118,7 +125,7 @@ std::vector<int> parseIntVectorIgnoreNulls(const QJsonValue &jsonValue)
     return vector;
 }
 
-template<std::size_t LENGTH>
+template <std::size_t LENGTH>
 std::array<QString, LENGTH> parseStringArray(const QJsonValue &jsonValue)
 {
     if (!jsonValue.isArray())

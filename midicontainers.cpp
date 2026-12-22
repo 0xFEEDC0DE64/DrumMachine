@@ -6,7 +6,8 @@
 #include <QDebugStateSaver>
 #include <QDataStream>
 
-namespace midi {
+namespace midi
+{
 bool MidiMessage::operator==(const MidiMessage &other) const
 {
     return channel == other.channel &&
@@ -17,7 +18,8 @@ bool MidiMessage::operator==(const MidiMessage &other) const
 }
 } // namespace midi
 
-namespace {
+namespace
+{
 void registerMidiMessageMetatype()
 {
     qRegisterMetaType<midi::Command>();

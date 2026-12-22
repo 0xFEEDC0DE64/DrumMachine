@@ -5,7 +5,8 @@
 #include <QFont>
 #include <QColor>
 
-enum {
+enum
+{
     ColumnFilename,
     ColumnColor,
     ColumnStopOnRelease,
@@ -93,11 +94,16 @@ QVariant DrumPadFilesModel::data(const QModelIndex &index, int role) const
 
     switch (index.column())
     {
-    case ColumnFilename: return handleData(file.filename);
-    case ColumnColor: return handleData(file.color);
-    case ColumnStopOnRelease: return handleData(file.stopOnRelease);
-    case ColumnLooped: return handleData(file.looped);
-    case ColumnChoke: return handleData(file.choke);
+    case ColumnFilename:
+        return handleData(file.filename);
+    case ColumnColor:
+        return handleData(file.color);
+    case ColumnStopOnRelease:
+        return handleData(file.stopOnRelease);
+    case ColumnLooped:
+        return handleData(file.looped);
+    case ColumnChoke:
+        return handleData(file.choke);
     }
 
     Q_UNREACHABLE();
@@ -118,11 +124,16 @@ QVariant DrumPadFilesModel::headerData(int section, Qt::Orientation orientation,
 
     switch (section)
     {
-    case ColumnFilename: return tr("filename");
-    case ColumnColor: return tr("color");
-    case ColumnStopOnRelease: return tr("stopOnRelease");
-    case ColumnLooped: return tr("looped");
-    case ColumnChoke: return tr("choke");
+    case ColumnFilename:
+        return tr("filename");
+    case ColumnColor:
+        return tr("color");
+    case ColumnStopOnRelease:
+        return tr("stopOnRelease");
+    case ColumnLooped:
+        return tr("looped");
+    case ColumnChoke:
+        return tr("choke");
     }
 
     Q_UNREACHABLE();

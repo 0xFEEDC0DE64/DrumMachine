@@ -1,0 +1,8 @@
+---
+Checks: '-*,readability-identifier-naming'
+HeaderFilterRegex: '.*'
+CheckOptions:
+  readability-identifier-naming.PrivateMemberPrefix: 'm_'
+  readability-identifier-naming.ProtectedMemberPrefix: 'm_'
+# Public data members (including plain data structs) keep their existing names.
+# Constructor syntax is a review rule: brace conversion can change overloads.

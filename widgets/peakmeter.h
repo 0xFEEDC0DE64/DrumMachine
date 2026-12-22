@@ -6,12 +6,20 @@
 class PeakMeter : public QWidget
 {
 public:
-    enum class Style { Full, Compact, Bars, Vertical };
-    explicit PeakMeter(PeakLevels &levels, QWidget *parent=nullptr, Style style=Style::Full);
+    enum class Style
+    {
+        Full,
+        Compact,
+        Bars,
+        Vertical
+    };
+    explicit PeakMeter(PeakLevels &levels, QWidget *parent = nullptr, Style style = Style::Full);
     void reset();
+
 protected:
     void paintEvent(QPaintEvent *) override;
     void mousePressEvent(QMouseEvent *) override;
+
 private:
     void refresh();
     PeakLevels &m_levels;

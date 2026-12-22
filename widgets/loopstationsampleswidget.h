@@ -11,8 +11,15 @@
 #include "audioeffects.h"
 #include "audiopeaklevels.h"
 
-namespace Ui { class LoopStationSamplesWidget; }
-namespace midi { struct MidiMessage; }
+namespace Ui
+{
+class LoopStationSamplesWidget;
+}
+
+namespace midi
+{
+struct MidiMessage;
+}
 class QNetworkAccessManager;
 class LoopStationSampleWidget;
 class DrumMachineSettings;

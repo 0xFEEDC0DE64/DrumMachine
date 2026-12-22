@@ -2,7 +2,10 @@
 
 #include <QAbstractListModel>
 
-namespace drumpad_presets { struct Preset; }
+namespace drumpad_presets
+{
+struct Preset;
+}
 
 class DrumPadPresetTagsModel : public QAbstractListModel
 {

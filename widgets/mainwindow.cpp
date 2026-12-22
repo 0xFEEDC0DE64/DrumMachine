@@ -13,14 +13,15 @@
 #include "midicontainers.h"
 #include "settingsdialog.h"
 
-namespace {
+namespace
+{
 void DummyDeleter(PaStream *stream);
 void PaStreamCloser(PaStream *stream);
 void PaStreamStopperAndCloser(PaStream *stream);
-void paStreamFinished(void* userData);
+void paStreamFinished(void *userData);
 int paCallback(const void *inputBuffer, void *outputBuffer,
                unsigned long framesPerBuffer,
-               const PaStreamCallbackTimeInfo* timeInfo,
+               const PaStreamCallbackTimeInfo *timeInfo,
                PaStreamCallbackFlags statusFlags,
                void *userData);
 } // namespace
@@ -39,19 +40,25 @@ MainWindow::MainWindow(QWidget *parent) :
     m_ui->setupUi(this);
 
     loadSettings();
-    m_continuousControls = new ContinuousControls(this, m_settings);
+    m_continuousControls = new ContinuousControls{this, m_settings};
     connect(m_continuousControls, &ContinuousControls::sendMidi, this, &MainWindow::sendMidi);
-    connect(m_ui->horizontalSliderMaster, &QSlider::valueChanged, this, [this](int value) {
-        m_masterEffects.set(AudioEffects::Gain, value/100.f);
-    });
-    m_masterEffects.set(AudioEffects::Gain, m_ui->horizontalSliderMaster->value()/100.f);
-    auto *meter = new PeakMeter(m_masterLevels, this);
+    connect(m_ui->horizontalSliderMaster, &QSlider::valueChanged, this, [this](int value)
+            {
+                m_masterEffects.set(AudioEffects::Gain, value / 100.f);
+            });
+    m_masterEffects.set(AudioEffects::Gain, m_ui->horizontalSliderMaster->value() / 100.f);
+    auto *meter = new PeakMeter{m_masterLevels, this};
     meter->setObjectName("masterPeakMeter");
     meter->setFixedWidth(190);
     meter->setToolTip(tr("Stereo output peaks after master volume, −60 to 0 dBFS.\nRed CLIP indicates peaks above ±1.0; clears after 2 seconds without clipping, or on click. This meter does not limit audio."));
-    for (auto *layout : findChildren<QHBoxLayout*>()) {
+    for (auto *layout : findChildren<QHBoxLayout *>())
+    {
         const int index = layout->indexOf(m_ui->horizontalSliderMaster);
-        if (index >= 0) { layout->insertWidget(index+1, meter); break; }
+        if (index >= 0)
+        {
+            layout->insertWidget(index + 1, meter);
+            break;
+        }
     }
 
     m_cache.setCacheDirectory(m_settings.cacheDir());
@@ -94,12 +101,12 @@ MainWindow::MainWindow(QWidget *parent) :
     }
     else
     {
-paDefault:
+    paDefault:
         m_ui->comboBoxAudioDevice->setCurrentIndex(Pa_GetDefaultOutputDevice());
     }
     connect(m_ui->pushButtonAudioDevice, &QAbstractButton::pressed, this, &MainWindow::openAudioDevice);
 
-    updateMidiInDevices();    
+    updateMidiInDevices();
     connect(m_ui->pushButtonRefreshMidiIn, &QAbstractButton::pressed, this, &MainWindow::updateMidiInDevices);
     if (const auto &lastMidiInDevice = m_settings.lastMidiInDevice(); !lastMidiInDevice.isEmpty())
     {
@@ -137,8 +144,10 @@ paDefault:
 MainWindow::~MainWindow()
 {
     m_paStream = nullptr;
-    if (m_midiIn.isPortOpen()) m_midiIn.closePort();
-    if (m_midiOut.isPortOpen()) m_midiOut.closePort();
+    if (m_midiIn.isPortOpen())
+        m_midiIn.closePort();
+    if (m_midiOut.isPortOpen())
+        m_midiOut.closePort();
     // QObject children otherwise die after C++ members, including the network
     // manager which owns their outstanding replies. Destroy users first.
     disconnect(m_ui->tabWidget, nullptr, this, nullptr);
@@ -150,7 +159,7 @@ MainWindow::~MainWindow()
 
 int MainWindow::writeSamples(frame_t *begin, frame_t *end)
 {
-    std::fill(begin, end, frame_t{0.,0.});
+    std::fill(begin, end, frame_t{0., 0.});
 
     m_ui->drumPadWidget->writeSamples(begin, end);
     m_ui->loopStationWidget->writeSamples(begin, end);
@@ -193,15 +202,14 @@ void MainWindow::openAudioDevice()
             return;
         }
 
-        const PaDeviceInfo* pInfo = Pa_GetDeviceInfo(index);
+        const PaDeviceInfo *pInfo = Pa_GetDeviceInfo(index);
 
-        const PaStreamParameters outputParameters {
+        const PaStreamParameters outputParameters{
             .device = index,
             .channelCount = channelCount,
             .sampleFormat = paFloat32, /* 32 bit floating point output */
             .suggestedLatency = pInfo->defaultLowOutputLatency,
-            .hostApiSpecificStreamInfo = NULL
-        };
+            .hostApiSpecificStreamInfo = NULL};
 
         PaStream *stream{};
 
@@ -211,7 +219,7 @@ void MainWindow::openAudioDevice()
             return;
         }
 
-        auto smartPtr = std::unique_ptr<PaStream, void(*)(PaStream*)>(stream, PaStreamCloser);
+        auto smartPtr = std::unique_ptr<PaStream, void (*)(PaStream *)>(stream, PaStreamCloser);
         stream = nullptr;
 
         if (PaError err = Pa_SetStreamFinishedCallback(smartPtr.get(), &paStreamFinished); err != paNoError)
@@ -324,17 +332,22 @@ void MainWindow::openMidiOutDevice()
         m_settings.setLastMidiOutDevice(m_ui->comboBoxMidiOut->currentText());
         m_settings.setAutoOpenMidiOut(true);
         sendColors(m_ui->tabWidget->currentIndex());
-        if (m_continuousControls) m_continuousControls->refreshFeedback();
+        if (m_continuousControls)
+            m_continuousControls->refreshFeedback();
     }
 }
 
 void MainWindow::midiReceived(const midi::MidiMessage &message)
 {
     m_ui->statusbar->showMessage(tr("Received midi message: flag: %0 cmd: %1 channel: %2 note: %3 velocity: %4")
-                                 .arg(message.flag?"true":"false", QMetaEnum::fromType<midi::Command>().valueToKey(int(message.cmd)))
-                                 .arg(message.channel).arg(message.note).arg(message.velocity), 1000);
+                                     .arg(message.flag ? "true" : "false", QMetaEnum::fromType<midi::Command>().valueToKey(int(message.cmd)))
+                                     .arg(message.channel)
+                                     .arg(message.note)
+                                     .arg(message.velocity),
+                                 1000);
 
-    if (m_continuousControls->midiReceived(message)) return;
+    if (m_continuousControls->midiReceived(message))
+        return;
 
     m_ui->tabWidget->midiReceived(message);
 
@@ -364,7 +377,8 @@ void MainWindow::currentChanged(int index)
     unsendColors(m_lastIndex);
     m_lastIndex = index;
     sendColors(index);
-    if (m_continuousControls) m_continuousControls->refreshFeedback();
+    if (m_continuousControls)
+        m_continuousControls->refreshFeedback();
 }
 
 void MainWindow::updateAudioDevices()
@@ -416,13 +430,12 @@ void MainWindow::unsendColors(int index)
 {
     {
         const auto &learnSetting = m_ui->tabWidget->learnSetting(index);
-        emit sendMidi(midi::MidiMessage {
+        emit sendMidi(midi::MidiMessage{
             .channel = learnSetting.channel,
             .cmd = learnSetting.cmd,
             .flag = true,
             .note = learnSetting.note,
-            .velocity = m_settings.colorOff()
-        });
+            .velocity = m_settings.colorOff()});
     }
 
     if (index == 0)
@@ -441,13 +454,12 @@ void MainWindow::sendColors(int index)
     {
         {
             const auto &learnSetting = m_ui->tabWidget->learnSetting(index);
-            emit sendMidi(midi::MidiMessage {
+            emit sendMidi(midi::MidiMessage{
                 .channel = learnSetting.channel,
                 .cmd = learnSetting.cmd,
                 .flag = true,
                 .note = learnSetting.note,
-                .velocity = m_settings.colorTabWidget()
-            });
+                .velocity = m_settings.colorTabWidget()});
         }
 
         if (index == 0)
@@ -465,7 +477,7 @@ void MainWindow::sendColors(int index)
     // this was just for debugging all the available colors on novation launchpad mk1
 
     int k{0};
-    for (int j = 0; j < 128; j+= 16)
+    for (int j = 0; j < 128; j += 16)
     {
         for (auto i = 0; i < 8; i++)
         {
@@ -480,16 +492,19 @@ void MainWindow::sendColors(int index)
     }
 }
 
-namespace {
+namespace
+{
 void DummyDeleter(PaStream *stream)
 {
     Q_UNUSED(stream);
 }
+
 void PaStreamCloser(PaStream *stream)
 {
     if (PaError err = Pa_CloseStream(stream); err != paNoError)
         fprintf(stderr, "Could not close stream!\n");
 }
+
 void PaStreamStopperAndCloser(PaStream *stream)
 {
     if (PaError err = Pa_StopStream(stream); err != paNoError)
@@ -497,7 +512,7 @@ void PaStreamStopperAndCloser(PaStream *stream)
     PaStreamCloser(stream);
 }
 
-void paStreamFinished(void* userData)
+void paStreamFinished(void *userData)
 {
     Q_UNUSED(userData)
     printf("Stream Completed\n");
@@ -505,7 +520,7 @@ void paStreamFinished(void* userData)
 
 int paCallback(const void *inputBuffer, void *outputBuffer,
                unsigned long framesPerBuffer,
-               const PaStreamCallbackTimeInfo* timeInfo,
+               const PaStreamCallbackTimeInfo *timeInfo,
                PaStreamCallbackFlags statusFlags,
                void *userData)
 {
@@ -516,8 +531,8 @@ int paCallback(const void *inputBuffer, void *outputBuffer,
     Q_UNUSED(statusFlags)
     Q_ASSERT(userData);
 
-    auto begin = static_cast<frame_t*>(outputBuffer);
+    auto begin = static_cast<frame_t *>(outputBuffer);
 
-    return static_cast<MainWindow*>(userData)->writeSamples(begin, begin+framesPerBuffer);
+    return static_cast<MainWindow *>(userData)->writeSamples(begin, begin + framesPerBuffer);
 }
 } // namespace

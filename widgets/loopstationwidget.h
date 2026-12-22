@@ -8,8 +8,15 @@
 #include "loopstationpresetsmodel.h"
 #include "loopstationfilesmodel.h"
 
-namespace Ui { class LoopStationWidget; }
-namespace midi { struct MidiMessage; }
+namespace Ui
+{
+class LoopStationWidget;
+}
+
+namespace midi
+{
+struct MidiMessage;
+}
 class QNetworkAccessManager;
 class QNetworkReply;
 class DrumMachineSettings;

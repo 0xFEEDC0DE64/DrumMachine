@@ -10,7 +10,8 @@
 
 #include "audioformat.h"
 
-namespace {
+namespace
+{
 constexpr double pi = 3.14159265358979323846;
 
 GraphRenderer::Peak combine(const GraphRenderer::Peak &a, const GraphRenderer::Peak &b)
@@ -20,8 +21,7 @@ GraphRenderer::Peak combine(const GraphRenderer::Peak &a, const GraphRenderer::P
         (a.power + b.power) * 0.5f,
         (a.bass + b.bass) * 0.5f,
         (a.mid + b.mid) * 0.5f,
-        (a.treble + b.treble) * 0.5f
-    };
+        (a.treble + b.treble) * 0.5f};
 }
 
 QColor spectralColor(const GraphRenderer::Peak &peak, int alpha)
@@ -60,10 +60,12 @@ GraphRenderer::Waveform::Waveform(const QAudioBuffer &buffer)
     float lowState = 0.f;
     float highState = 0.f;
 
-    for (qint64 first = 0; first < m_frameCount; first += m_baseBinFrames) {
+    for (qint64 first = 0; first < m_frameCount; first += m_baseBinFrames)
+    {
         Peak peak;
         const qint64 last = std::min(first + m_baseBinFrames, m_frameCount);
-        for (qint64 i = first; i < last; ++i) {
+        for (qint64 i = first; i < last; ++i)
+        {
             const float left = frames[i][0];
             const float right = frames[i][1];
             const float mono = (left + right) * 0.5f;
@@ -85,7 +87,8 @@ GraphRenderer::Waveform::Waveform(const QAudioBuffer &buffer)
         base.push_back(peak);
     }
 
-    while (m_levels.back().size() > 1) {
+    while (m_levels.back().size() > 1)
+    {
         const auto &previous = m_levels.back();
         std::vector<Peak> next;
         next.reserve((previous.size() + 1) / 2);
@@ -105,7 +108,8 @@ GraphRenderer::Peak GraphRenderer::Waveform::sample(double firstFrame, double la
 
     size_t level = 0;
     qint64 binFrames = m_baseBinFrames;
-    while (level + 1 < m_levels.size() && binFrames * 2 <= (lastFrame - firstFrame) / 2.) {
+    while (level + 1 < m_levels.size() && binFrames * 2 <= (lastFrame - firstFrame) / 2.)
+    {
         ++level;
         binFrames *= 2;
     }
@@ -114,7 +118,8 @@ GraphRenderer::Peak GraphRenderer::Waveform::sample(double firstFrame, double la
     const auto firstBin = std::clamp(qint64(firstFrame / binFrames), qint64(0), qint64(bins.size() - 1));
     const auto lastBin = std::clamp(qint64(std::ceil(lastFrame / binFrames)), firstBin + 1, qint64(bins.size()));
     Peak result;
-    for (qint64 i = firstBin; i < lastBin; ++i) {
+    for (qint64 i = firstBin; i < lastBin; ++i)
+    {
         const auto &bin = bins[size_t(i)];
         result.amplitude = std::max(result.amplitude, bin.amplitude);
         result.power += bin.power;
@@ -139,7 +144,8 @@ void GraphRenderer::render(QPainter &painter, const QRect &rect, const Waveform 
 
     const int center = rect.center().y();
     const float halfHeight = rect.height() * 0.47f;
-    for (int x = 0; x < rect.width(); ++x) {
+    for (int x = 0; x < rect.width(); ++x)
+    {
         const auto peak = waveform.sample(firstFrame + x * framesPerPixel,
                                           firstFrame + (x + 1) * framesPerPixel);
         if (peak.amplitude <= 0.f)
@@ -171,8 +177,9 @@ void GraphRenderer::renderProgressBackground(QPainter &painter, const QRect &rec
     render(painter, rect, waveform, 0., framesPerPixel, quiet);
 
     const int playedWidth = std::clamp(int(progress * rect.width()), 0, rect.width());
-    if (playedWidth > 0) {
-        const QRect played(rect.x(), rect.y(), playedWidth, rect.height());
+    if (playedWidth > 0)
+    {
+        const QRect played{rect.x(), rect.y(), playedWidth, rect.height()};
         painter.save();
         painter.setClipRect(played);
         painter.fillRect(played, QColor(255, 255, 255, 18));

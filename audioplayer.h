@@ -22,25 +22,57 @@ public:
 
     void writeSamples(frame_t *begin, frame_t *end, PeakLevels *levels = nullptr);
 
-    bool playing() const { return m_playing.load(); }
+    bool playing() const
+    {
+        return m_playing.load();
+    }
+
     void setPlaying(bool playing);
 
-    double position() const { return m_position.load(); }
+    double position() const
+    {
+        return m_position.load();
+    }
+
     void setPosition(double position);
 
-    float speed() const { return m_speed.load(); }
+    float speed() const
+    {
+        return m_speed.load();
+    }
+
     void setSpeed(float speed);
 
-    float volume() const { return m_volume.load(); }
+    float volume() const
+    {
+        return m_volume.load();
+    }
+
     void setVolume(float volume);
 
-    float pan() const { return m_pan.load(); }
+    float pan() const
+    {
+        return m_pan.load();
+    }
+
     void setPan(float pan);
 
-    bool stopOnEnd() const { return m_stopOnEnd.load(); }
-    void setStopOnEnd(bool stopOnEnd) { m_stopOnEnd = stopOnEnd; emit stopOnEndChanged(stopOnEnd); }
+    bool stopOnEnd() const
+    {
+        return m_stopOnEnd.load();
+    }
 
-    const QAudioBuffer &buffer() const { return m_buffer; }
+    void setStopOnEnd(bool stopOnEnd)
+    {
+        m_stopOnEnd = stopOnEnd;
+        emit stopOnEndChanged(stopOnEnd);
+    }
+
+    const QAudioBuffer &buffer() const
+    {
+        return m_buffer;
+    }
+
     void setBuffer(const QAudioBuffer &buffer);
 
     std::optional<std::pair<double, double>> loop() const;
@@ -50,7 +82,12 @@ public:
     void restart();
     // Audio-thread commands: atomics only, no Qt signals or timers.
     void restartFromAudioThread();
-    void stopFromAudioThread() { m_playing.store(false); }
+
+    void stopFromAudioThread()
+    {
+        m_playing.store(false);
+    }
+
     void stop();
 
 signals:

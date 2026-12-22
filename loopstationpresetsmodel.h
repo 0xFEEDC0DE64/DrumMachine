@@ -4,7 +4,10 @@
 
 #include <QAbstractTableModel>
 
-namespace loopstation_presets { struct Preset; }
+namespace loopstation_presets
+{
+struct Preset;
+}
 
 class LoopStationPresetsModel : public QAbstractTableModel
 {

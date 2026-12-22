@@ -3,7 +3,8 @@
 #include <atomic>
 
 // One audio producer, one GUI consumer. Peaks survive between GUI refreshes.
-struct PeakLevels {
+struct PeakLevels
+{
     static_assert(std::atomic<float>::is_always_lock_free);
     std::atomic<float> peak[2]{};
     std::atomic<bool> clipped{false};

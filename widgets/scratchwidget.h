@@ -13,16 +13,53 @@ class ScratchWidget : public QWidget
 public:
     explicit ScratchWidget(QWidget *parent = nullptr);
 
-    void setWaveform(GraphRenderer::WaveformPtr waveform) { m_waveform = std::move(waveform); update(); }
+    void setWaveform(GraphRenderer::WaveformPtr waveform)
+    {
+        m_waveform = std::move(waveform);
+        update();
+    }
 
-    std::ptrdiff_t position() const { return m_position; }
-    void setPosition(std::ptrdiff_t position) { if (m_position != position) { m_position = position; update(); } }
+    std::ptrdiff_t position() const
+    {
+        return m_position;
+    }
 
-    int beatWidth() const { return m_beatWidth; }
-    void setBeatWidth(int beatWidth) { if (beatWidth > 0 && m_beatWidth != beatWidth) { m_beatWidth = beatWidth; update(); } }
+    void setPosition(std::ptrdiff_t position)
+    {
+        if (m_position != position)
+        {
+            m_position = position;
+            update();
+        }
+    }
 
-    int framesPerBeat() const { return m_framesPerBeat; }
-    void setFramesPerBeat(int framesPerBeat) { if (framesPerBeat > 0 && m_framesPerBeat != framesPerBeat) { m_framesPerBeat = framesPerBeat; update(); } }
+    int beatWidth() const
+    {
+        return m_beatWidth;
+    }
+
+    void setBeatWidth(int beatWidth)
+    {
+        if (beatWidth > 0 && m_beatWidth != beatWidth)
+        {
+            m_beatWidth = beatWidth;
+            update();
+        }
+    }
+
+    int framesPerBeat() const
+    {
+        return m_framesPerBeat;
+    }
+
+    void setFramesPerBeat(int framesPerBeat)
+    {
+        if (framesPerBeat > 0 && m_framesPerBeat != framesPerBeat)
+        {
+            m_framesPerBeat = framesPerBeat;
+            update();
+        }
+    }
 
 signals:
     void scratchBegin();
